@@ -1,0 +1,806 @@
+
+<!DOCTYPE html>
+<html lang="th">
+
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon.png">
+<meta name="theme-color" content="#176b45">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LandApp">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LandApp - ระบบจัดการแปลงที่ดิน</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f3f6f4;
+ color:#202b25;
+}
+header{
+ background:#176b45;
+ color:white;
+ padding:15px;
+}
+header h2{margin:0;font-size:23px}
+header p{margin:5px 0 0;font-size:13px}
+.container{padding:12px;max-width:850px;margin:auto}
+.card{
+ background:white;
+ padding:15px;
+ border-radius:14px;
+ margin-bottom:12px;
+ box-shadow:0 2px 8px #00000012;
+}
+h3{margin:0 0 12px}
+input,textarea{
+ width:100%;
+ padding:12px;
+ border:1px solid #ccd5ce;
+ border-radius:9px;
+ margin:5px 0 10px;
+ font-size:15px;
+}
+textarea{resize:vertical}
+button{
+ border:0;
+ padding:12px 14px;
+ border-radius:9px;
+ background:#176b45;
+ color:white;
+ font-size:14px;
+ margin:3px;
+ cursor:pointer;
+}
+button.secondary{background:#52645a}
+button.danger{background:#c0392b}
+button.google{background:#333}
+button:disabled{opacity:.5}
+#map{
+ height:430px;
+ width:100%;
+ border-radius:12px;
+ z-index:1;
+}
+.status{
+ padding:10px;
+ border-radius:8px;
+ background:#edf5ef;
+ font-size:13px;
+ margin:8px 0;
+}
+.plot{
+ border:1px solid #ddd;
+ padding:12px;
+ border-radius:10px;
+ margin:8px 0;
+}
+.plot strong{display:block;margin-bottom:5px}
+.small{font-size:12px;color:#66736a}
+.hidden{display:none!important}
+.actions{display:flex;flex-wrap:wrap;gap:5px}
+#accountEmail{font-size:13px;word-break:break-word}
+</style>
+</head>
+
+<body>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js");
+  });
+}
+</script>
+
+
+<header>
+ <h2>🌱 LandApp</h2>
+ <p>ระบบจัดการและคำนวณพื้นที่แปลงที่ดิน</p>
+</header>
+
+<div class="container">
+
+<!-- LOGIN -->
+<section id="authSection" class="card">
+ <h3>🔐 บัญชีผู้ใช้ LandApp</h3>
+
+ <input id="email" type="email"
+ placeholder="อีเมล">
+
+ <input id="password" type="password"
+ placeholder="รหัสผ่าน">
+
+ <div class="actions">
+  <button onclick="signUp()">สมัครสมาชิก</button>
+  <button onclick="signIn()">เข้าสู่ระบบ</button>
+  <button class="google" onclick="googleLogin()">เข้าสู่ระบบ Google</button>
+ </div>
+
+ <div id="authMessage" class="status">
+ กรุณาเข้าสู่ระบบก่อนใช้งาน
+ </div>
+</section>
+
+<!-- ACCOUNT -->
+<section id="accountSection" class="card hidden">
+ <h3>👤 บัญชีของฉัน</h3>
+ <div id="accountEmail"></div>
+ <button class="secondary" onclick="loadPlots()">โหลดแปลงของฉัน</button>
+ <button class="danger" onclick="signOut()">ออกจากระบบ</button>
+</section>
+
+<!-- MAP -->
+<section id="appSection" class="hidden">
+
+ <div class="card">
+  <h3>🛰️ แผนที่ดาวเทียม</h3>
+
+  <input id="searchInput"
+  placeholder="ค้นหาสถานที่ เช่น บ้านบึง ชลบุรี">
+
+  <button onclick="searchPlace()">ค้นหาสถานที่</button>
+  <button class="secondary" onclick="resetMap()">กลับไปประเทศไทย</button>
+
+  <div id="map"></div>
+
+  <div class="status" id="mapStatus">
+ พร้อมใช้งาน
+  </div>
+
+  <div class="actions">
+   <button onclick="startDrawing()">＋ สร้างแปลงที่ดิน</button>
+   <button class="secondary" onclick="undoPoint()">ย้อนจุดล่าสุด</button>
+   <button class="secondary" onclick="finishDrawing()">เสร็จสิ้นการวาด</button>
+   <button class="danger" onclick="cancelDrawing()">ยกเลิก</button>
+  </div>
+
+  <p class="small">
+ แตะบนแผนที่เพื่อเพิ่มจุดขอบเขตแปลง
+ ต้องมีอย่างน้อย 3 จุด
+  </p>
+ </div>
+
+ <!-- SAVE -->
+ <div class="card">
+  <h3>💾 บันทึกแปลงที่ดิน</h3>
+
+  <label>ชื่อแปลง</label>
+  <input id="plotName" placeholder="เช่น ที่ดินบ้านบึง">
+
+  <label>รายละเอียดเพิ่มเติม</label>
+  <textarea id="plotNote" rows="3"
+  placeholder="รายละเอียดแปลงที่ดิน"></textarea>
+
+  <div id="areaResult" class="status">
+ ยังไม่ได้วาดแปลง
+  </div>
+
+  <button onclick="savePlot()">บันทึกแปลงออนไลน์</button>
+ </div>
+
+ <!-- PLOTS -->
+ <div class="card">
+  <h3>📁 แปลงที่ดินของฉัน</h3>
+  <button onclick="loadPlots()">รีเฟรชข้อมูล</button>
+  <div id="plotList">กำลังรอข้อมูล...</div>
+ </div>
+
+</section>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+
+// ====================================
+// 1. ตั้งค่า SUPABASE
+// ====================================
+
+const SUPABASE_URL = "cqbwpmaszzutvgwwrkyr";
+const SUPABASE_KEY = "sb_publishable_nxR2zoUwVQcn7GvoYcmzrA_47phH6y0";
+
+const supabase = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+// ====================================
+// 2. ตัวแปรระบบ
+// ====================================
+
+let map;
+let drawnPoints = [];
+let markers = [];
+let drawing = false;
+let currentPolygon = null;
+let savedLayers = [];
+
+// ====================================
+// 3. ระบบแผนที่
+// ====================================
+
+function initMap(){
+
+ map = L.map('map').setView([13.2,101.0],10);
+
+ L.tileLayer(
+  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+  {
+   attribution:'Tiles © Esri'
+  }
+ ).addTo(map);
+
+ map.on('click',function(e){
+
+  if(!drawing)return;
+
+  drawnPoints.push([
+   e.latlng.lat,
+   e.latlng.lng
+  ]);
+
+  let marker=L.circleMarker(e.latlng,{
+   radius:5,
+   color:'#ffffff',
+   fillColor:'#00d084',
+   fillOpacity:1
+  }).addTo(map);
+
+  markers.push(marker);
+
+  updateDrawing();
+
+ });
+
+}
+
+initMap();
+
+// ====================================
+// 4. ค้นหาสถานที่
+// ====================================
+
+async function searchPlace(){
+
+ const q=document.getElementById('searchInput').value.trim();
+
+ if(!q)return alert('กรุณาพิมพ์ชื่อสถานที่');
+
+ setStatus('กำลังค้นหา...');
+
+ try{
+
+  const url=
+  'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='
+  +encodeURIComponent(q);
+
+  const response=await fetch(url);
+  const data=await response.json();
+
+  if(!data.length){
+   alert('ไม่พบสถานที่');
+   return;
+  }
+
+  const lat=Number(data[0].lat);
+  const lon=Number(data[0].lon);
+
+  map.setView([lat,lon],17);
+
+  L.marker([lat,lon])
+   .addTo(map)
+   .bindPopup(data[0].display_name)
+   .openPopup();
+
+  setStatus('พบสถานที่แล้ว');
+
+ }catch(error){
+  alert('ค้นหาไม่สำเร็จ กรุณาลองใหม่');
+ }
+
+}
+
+document.getElementById('searchInput')
+.addEventListener('keydown',e=>{
+ if(e.key==='Enter')searchPlace();
+});
+
+function resetMap(){
+ map.setView([13.2,101.0],10);
+}
+
+// ====================================
+// 5. ระบบวาดแปลง
+// ====================================
+
+function startDrawing(){
+
+ cancelDrawing();
+
+ drawing=true;
+ setStatus('กำลังวาดแปลง แตะบนแผนที่เพื่อเพิ่มจุด');
+
+}
+
+function updateDrawing(){
+
+ if(currentPolygon){
+  map.removeLayer(currentPolygon);
+ }
+
+ if(drawnPoints.length>=2){
+
+  currentPolygon=L.polygon(drawnPoints,{
+   color:'#00ff88',
+   fillColor:'#00ff88',
+   fillOpacity:0.25
+  }).addTo(map);
+
+ }
+
+ if(drawnPoints.length>=3){
+  const area=calculateArea(drawnPoints);
+  showArea(area);
+ }
+
+}
+
+function undoPoint(){
+
+ if(!drawing)return;
+
+ drawnPoints.pop();
+
+ const marker=markers.pop();
+
+ if(marker)map.removeLayer(marker);
+
+ updateDrawing();
+
+}
+
+function finishDrawing(){
+
+ drawing=false;
+
+ if(drawnPoints.length<3){
+  alert('ต้องวาดอย่างน้อย 3 จุด');
+  return;
+ }
+
+ updateDrawing();
+
+ const area=calculateArea(drawnPoints);
+
+ showArea(area);
+
+ setStatus('วาดแปลงเสร็จแล้ว สามารถบันทึกได้');
+
+}
+
+function cancelDrawing(){
+
+ drawing=false;
+ drawnPoints=[];
+
+ markers.forEach(m=>map.removeLayer(m));
+ markers=[];
+
+ if(currentPolygon){
+  map.removeLayer(currentPolygon);
+  currentPolygon=null;
+ }
+
+ document.getElementById('areaResult').innerText=
+ 'ยังไม่ได้วาดแปลง';
+
+}
+
+// ====================================
+// 6. คำนวณพื้นที่
+// ====================================
+
+function calculateArea(points){
+
+ const R=6378137;
+ let total=0;
+
+ for(let i=0;i<points.length;i++){
+
+  const p1=points[i];
+  const p2=points[(i+1)%points.length];
+
+  const lat1=p1[0]*Math.PI/180;
+  const lat2=p2[0]*Math.PI/180;
+  const lon1=p1[1]*Math.PI/180;
+  const lon2=p2[1]*Math.PI/180;
+
+  total+=
+   (lon2-lon1)*
+   (2+Math.sin(lat1)+Math.sin(lat2));
+
+ }
+
+ return Math.abs(total*R*R/2);
+
+}
+
+function getThaiArea(area){
+
+ const rai=Math.floor(area/1600);
+ const ngan=Math.floor((area%1600)/400);
+ const wah=(area%400)/4;
+
+ return{
+  sqm:area,
+  rai:rai,
+  ngan:ngan,
+  wah:wah
+ };
+
+}
+
+function showArea(area){
+
+ const a=getThaiArea(area);
+
+ document.getElementById('areaResult').innerHTML=
+  'พื้นที่ประมาณ <b>'+a.sqm.toFixed(2)+'</b> ตารางเมตร<br>'+
+  '<b>'+a.rai+'</b> ไร่ '+
+  '<b>'+a.ngan+'</b> งาน '+
+  '<b>'+a.wah.toFixed(2)+'</b> ตารางวา';
+
+}
+
+// ====================================
+// 7. สมัครสมาชิก
+// ====================================
+
+async function signUp(){
+
+ const email=document.getElementById('email').value.trim();
+ const password=document.getElementById('password').value;
+
+ if(!email||!password){
+  return authMsg('กรุณากรอกอีเมลและรหัสผ่าน');
+ }
+
+ if(password.length<6){
+  return authMsg('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร');
+ }
+
+ authMsg('กำลังสมัครสมาชิก...');
+
+ const {data,error}=await supabase.auth.signUp({
+  email:email,
+  password:password
+ });
+
+ if(error){
+  authMsg(error.message);
+  return;
+ }
+
+ if(data.session){
+  authMsg('สมัครสมาชิกสำเร็จ');
+  showLoggedIn(data.user);
+ }else{
+  authMsg('สมัครสำเร็จ กรุณาตรวจสอบอีเมลเพื่อยืนยันบัญชี');
+ }
+
+}
+
+// ====================================
+// 8. เข้าสู่ระบบ
+// ====================================
+
+async function signIn(){
+
+ const email=document.getElementById('email').value.trim();
+ const password=document.getElementById('password').value;
+
+ if(!email||!password){
+  return authMsg('กรุณากรอกข้อมูลให้ครบ');
+ }
+
+ authMsg('กำลังเข้าสู่ระบบ...');
+
+ const {data,error}=await supabase.auth.signInWithPassword({
+  email:email,
+  password:password
+ });
+
+ if(error){
+  authMsg(error.message);
+  return;
+ }
+
+ showLoggedIn(data.user);
+
+}
+
+// ====================================
+// 9. GOOGLE LOGIN
+// ====================================
+
+async function googleLogin(){
+
+ authMsg('กำลังเชื่อมต่อ Google...');
+
+ const {error}=await supabase.auth.signInWithOAuth({
+  provider:'google',
+  options:{
+   redirectTo:window.location.origin
+  }
+ });
+
+ if(error)authMsg(error.message);
+
+}
+
+// ====================================
+// 10. ออกจากระบบ
+// ====================================
+
+async function signOut(){
+
+ const {error}=await supabase.auth.signOut();
+
+ if(error){
+  alert(error.message);
+  return;
+ }
+
+ showLoggedOut();
+
+}
+
+// ====================================
+// 11. ตรวจสอบบัญชี
+// ====================================
+
+function showLoggedIn(user){
+
+ document.getElementById('authSection').classList.add('hidden');
+ document.getElementById('accountSection').classList.remove('hidden');
+ document.getElementById('appSection').classList.remove('hidden');
+
+ document.getElementById('accountEmail').innerText=
+  'เข้าสู่ระบบด้วย: '+user.email;
+
+ loadPlots();
+
+}
+
+function showLoggedOut(){
+
+ document.getElementById('authSection').classList.remove('hidden');
+ document.getElementById('accountSection').classList.add('hidden');
+ document.getElementById('appSection').classList.add('hidden');
+
+ document.getElementById('plotList').innerHTML='';
+
+}
+
+function authMsg(message){
+ document.getElementById('authMessage').innerText=message;
+}
+
+function setStatus(message){
+ document.getElementById('mapStatus').innerText=message;
+}
+
+// ====================================
+// 12. ตรวจสอบ SESSION ตอนเปิดแอป
+// ====================================
+
+async function checkSession(){
+
+ const {data,error}=await supabase.auth.getSession();
+
+ if(data.session){
+  showLoggedIn(data.session.user);
+ }else{
+  showLoggedOut();
+ }
+
+}
+
+supabase.auth.onAuthStateChange((event,session)=>{
+
+ if(session){
+  showLoggedIn(session.user);
+ }else{
+  showLoggedOut();
+ }
+
+});
+
+checkSession();
+
+// ====================================
+// 13. บันทึกแปลงออนไลน์
+// ====================================
+
+async function savePlot(){
+
+ const name=document.getElementById('plotName').value.trim();
+ const note=document.getElementById('plotNote').value.trim();
+
+ if(!name){
+  alert('กรุณาตั้งชื่อแปลง');
+  return;
+ }
+
+ if(drawnPoints.length<3){
+  alert('กรุณาวาดแปลงก่อน');
+  return;
+ }
+
+ const {data:{user}}=await supabase.auth.getUser();
+
+ if(!user){
+  alert('กรุณาเข้าสู่ระบบ');
+  return;
+ }
+
+ const area=calculateArea(drawnPoints);
+
+ const {data,error}=await supabase
+  .from('plots')
+  .insert({
+   name:name,
+   points:drawnPoints,
+   area:area,
+   note:note
+  })
+  .select();
+
+ if(error){
+  alert('บันทึกไม่สำเร็จ: '+error.message);
+  return;
+ }
+
+ alert('บันทึกแปลงออนไลน์สำเร็จ!');
+
+ document.getElementById('plotName').value='';
+ document.getElementById('plotNote').value='';
+
+ cancelDrawing();
+
+ loadPlots();
+
+}
+
+// ====================================
+// 14. โหลดแปลงจากฐานข้อมูล
+// ====================================
+
+async function loadPlots(){
+
+ const list=document.getElementById('plotList');
+
+ list.innerHTML='กำลังโหลดข้อมูล...';
+
+ const {data,error}=await supabase
+  .from('plots')
+  .select('*')
+  .order('created_at',{ascending:false});
+
+ if(error){
+  list.innerHTML='โหลดไม่สำเร็จ: '+error.message;
+  return;
+ }
+
+ clearSavedLayers();
+
+ if(!data.length){
+  list.innerHTML='ยังไม่มีแปลงที่บันทึกไว้';
+  return;
+ }
+
+ list.innerHTML='';
+
+ data.forEach(plot=>{
+
+  const div=document.createElement('div');
+  div.className='plot';
+
+  const a=getThaiArea(Number(plot.area));
+
+  const title=document.createElement('strong');
+  title.textContent='📍 '+plot.name;
+
+  const info=document.createElement('div');
+  info.className='small';
+  info.textContent=
+   Number(plot.area).toFixed(2)+' ตร.ม. | '+
+   a.rai+' ไร่ '+a.ngan+' งาน '+a.wah.toFixed(2)+' ตร.ว.';
+
+  const note=document.createElement('p');
+  note.textContent=plot.note||'ไม่มีรายละเอียด';
+
+  const actions=document.createElement('div');
+  actions.className='actions';
+
+  const view=document.createElement('button');
+  view.textContent='ดูบนแผนที่';
+  view.onclick=()=>showPlot(plot);
+
+  const del=document.createElement('button');
+  del.textContent='ลบแปลง';
+  del.className='danger';
+  del.onclick=()=>deletePlot(plot.id);
+
+  actions.append(view,del);
+  div.append(title,info,note,actions);
+  list.appendChild(div);
+
+ });
+
+}
+
+// ====================================
+// 15. แสดงแปลงบนแผนที่
+// ====================================
+
+function clearSavedLayers(){
+
+ savedLayers.forEach(layer=>map.removeLayer(layer));
+ savedLayers=[];
+
+}
+
+function showPlot(plot){
+
+ const polygon=L.polygon(plot.points,{
+  color:'#00ff88',
+  fillColor:'#00ff88',
+  fillOpacity:0.3
+ }).addTo(map);
+
+ savedLayers.push(polygon);
+
+ map.fitBounds(polygon.getBounds());
+
+ polygon.bindPopup(plot.name).openPopup();
+
+}
+
+// ====================================
+// 16. ลบแปลง
+// ====================================
+
+async function deletePlot(id){
+
+ if(!confirm('ต้องการลบแปลงนี้หรือไม่?'))return;
+
+ const {error}=await supabase
+  .from('plots')
+  .delete()
+  .eq('id',id);
+
+ if(error){
+  alert('ลบไม่สำเร็จ: '+error.message);
+  return;
+ }
+
+ alert('ลบแปลงแล้ว');
+
+ loadPlots();
+
+}
+
+</script>
+
+</body>
+</html>
