@@ -88,6 +88,11 @@ button:disabled{opacity:.5}
 .actions{display:flex;flex-wrap:wrap;gap:5px}
 #accountEmail{font-size:13px;word-break:break-word}
 </style>
+ <link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon.png">
+<meta name="theme-color" content="#176b45">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LandApp">
 </head>
 
 <body>
@@ -802,5 +807,12 @@ async function deletePlot(id){
 
 </script>
 
+ <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js");
+  });
+}
+</script>
 </body>
 </html>
