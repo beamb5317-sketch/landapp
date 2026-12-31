@@ -22,22 +22,22 @@ button{cursor:pointer;border:0}
 .side{position:fixed;z-index:400;top:70px;left:12px;bottom:12px;width:300px;max-width:calc(100vw - 24px);display:flex;flex-direction:column;gap:9px}
 .profile{background:#17251ce8;padding:13px;border-radius:13px}
 .profile strong{font-size:17px}
-.muted{font-size:12px;color:#d5cbcb;margin-top:4px}
-.add{height:52px;background:#ff0000;color:white;border-radius:12px;font-size:27px}
+.muted{font-size:12px;color:#cbd5ce;margin-top:4px}
+.add{height:52px;background:#e63838;color:white;border-radius:12px;font-size:27px}
 #plotList{overflow:auto;display:flex;flex-direction:column;gap:8px}
 .plot{background:#fff;color:#222;border-radius:12px;padding:12px;border:2px solid transparent;transition:border-color .2s,background .2s}
-.plot.active{border-color:#35e66d;background:#ffefef;box-shadow:0 0 12px #35e66d80}
+.plot.active{border-color:#35e66d;background:#effff2;box-shadow:0 0 12px #35e66d80}
 .plot h3{margin:0 0 7px;font-size:16px}
 .plot p{margin:4px 0;font-size:13px;color:#555}
 .area{font-weight:bold;font-size:16px}
 .actions{display:flex;gap:6px;margin-top:9px}
 .actions button{flex:1;padding:9px 4px;border-radius:8px;font-weight:bold}
-.red{background:#ff0000;color:white}
+.red{background:#e63838;color:white}
 .green{background:#176b45;color:white}
 .gray{background:#e6eee8;color:#23432e}
 .search{position:fixed;z-index:400;top:70px;right:12px;display:flex;gap:5px;width:min(300px,calc(100vw - 340px))}
 .search input{min-width:0;flex:1;padding:12px;border:0;border-radius:10px}
-.search button{background:#ff0000;color:white;border-radius:10px;padding:0 15px}
+.search button{background:#e63838;color:white;border-radius:10px;padding:0 15px}
 .tools{position:fixed;z-index:400;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px}
 .tool{width:47px;height:47px;border-radius:12px;background:#17251ce8;color:white;font-size:21px}
 .bottom{position:fixed;z-index:400;right:12px;bottom:12px}
@@ -52,7 +52,7 @@ button{cursor:pointer;border:0}
 #detail h2{font-size:19px;margin:0}
 .detailHead{display:flex;justify-content:space-between;align-items:center;gap:5px}
 .detailHead button{padding:9px;border-radius:8px}
-.detailInfo{font-size:13px;color:#d5cbcb;margin:9px 0}
+.detailInfo{font-size:13px;color:#cbd5ce;margin:9px 0}
 .log{background:white;color:#222;border-radius:10px;padding:12px;margin:9px 0}
 .log strong{display:block;margin-bottom:7px}
 .log p{font-size:13px;margin:5px 0}
@@ -153,14 +153,22 @@ button{cursor:pointer;border:0}
 <div class="modal" id="logModal">
  <div class="modalbox">
   <h3 id="logFormTitle">＋ บันทึกข้อมูล</h3>
+
   <label>วันที่</label>
   <input type="date" id="logDate">
+
   <label>ความเร็ว (เมตร/วินาที)</label>
   <input type="number" id="logSpeed" min="0" step="0.1" placeholder="เช่น 5">
+
   <label>ระยะห่างเส้น (เมตร)</label>
   <input type="number" id="logSpacing" min="0.1" step="0.1" placeholder="เช่น 6">
+
+  <label>ปริมาณน้ำ (ลิตร)</label>
+  <input type="number" id="logWater" min="0" step="0.1" placeholder="เช่น 20">
+
   <label>รายละเอียดเพิ่มเติม</label>
   <textarea id="logNote" rows="3"></textarea>
+
   <button class="red" id="saveLogBtn">บันทึกข้อมูล</button>
   <button class="gray" id="closeLogBtn">ยกเลิก</button>
   <p id="logMsg"></p>
@@ -310,7 +318,6 @@ function startNew(){
  $("editorMsg").textContent="แตะแผนที่เพื่อกำหนดขอบเขต";
 }
 
-/* สีแปลง: แปลงที่เลือกสีเขียว แปลงอื่นสีเดิม */
 function plotStyle(p){
  const isSelected=selectedPlot&&selectedPlot.id===p.id;
 
@@ -633,6 +640,9 @@ async function loadLogs(plotId){
   const spacing=document.createElement("p");
   spacing.textContent="ระยะห่างเส้น: "+Number(log.line_spacing_m).toFixed(1)+" เมตร";
 
+  const water=document.createElement("p");
+  water.textContent="💧 ปริมาณน้ำ: "+Number(log.water_liters||0).toFixed(1)+" ลิตร";
+
   const note=document.createElement("p");
   note.textContent=log.note||"ไม่มีหมายเหตุ";
 
@@ -650,17 +660,19 @@ async function loadLogs(plotId){
   del.onclick=()=>deleteLog(log.id,plotId);
 
   actions.append(edit,del);
-  box.append(date,speed,spacing,note,actions);
+  box.append(date,speed,spacing,water,note,actions);
   $("logList").append(box);
  });
 }
 
 function openLogForm(){
  editingLogId=null;
+
  $("logFormTitle").textContent="＋ บันทึกข้อมูล";
  $("logDate").value=today();
  $("logSpeed").value="";
  $("logSpacing").value="";
+ $("logWater").value="";
  $("logNote").value="";
  $("logMsg").textContent="";
  $("logModal").style.display="flex";
@@ -668,10 +680,12 @@ function openLogForm(){
 
 function editLog(log){
  editingLogId=log.id;
+
  $("logFormTitle").textContent="แก้ไขบันทึก";
  $("logDate").value=log.log_date;
  $("logSpeed").value=log.speed_mps;
  $("logSpacing").value=log.line_spacing_m;
+ $("logWater").value=log.water_liters??0;
  $("logNote").value=log.note||"";
  $("logMsg").textContent="";
  $("logModal").style.display="flex";
@@ -683,15 +697,23 @@ async function saveLog(){
  const date=$("logDate").value;
  const speed=$("logSpeed").value;
  const spacing=$("logSpacing").value;
+ const water=$("logWater").value;
  const note=$("logNote").value.trim();
 
- if(!date||speed===""||spacing===""){
+ if(!date||speed===""||spacing===""||water===""){
   $("logMsg").textContent="กรุณากรอกข้อมูลให้ครบ";
   return;
  }
 
- if(Number(speed)<0||Number(spacing)<=0){
-  $("logMsg").textContent="ความเร็วห้ามติดลบ และระยะห่างต้องมากกว่า 0";
+ if(
+  Number(speed)<0||
+  Number(spacing)<=0||
+  Number(water)<0||
+  !Number.isFinite(Number(speed))||
+  !Number.isFinite(Number(spacing))||
+  !Number.isFinite(Number(water))
+ ){
+  $("logMsg").textContent="กรุณาตรวจสอบตัวเลขให้ถูกต้อง";
   return;
  }
 
@@ -702,6 +724,7 @@ async function saveLog(){
    log_date:date,
    speed_mps:Number(speed),
    line_spacing_m:Number(spacing),
+   water_liters:Number(water),
    note
   };
 
