@@ -7,83 +7,91 @@
 <title>LandApp</title>
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#176b45">
+<link rel="apple-touch-icon" href="./icon.png">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f2f6f3;font-family:Arial,sans-serif;color:#18382a}
-header{background:#176b45;color:white;padding:18px;font-size:23px;font-weight:bold}
-main{max-width:850px;margin:auto;padding:14px}
-.card{background:white;padding:16px;border-radius:14px;margin-bottom:14px;box-shadow:0 2px 8px #0001}
-input,textarea,button{width:100%;padding:13px;margin:6px 0;border:1px solid #ccd9d0;border-radius:9px;font-size:16px}
-button{background:#176b45;color:white;border:0;font-weight:bold}
-.secondary{background:#e7efe9;color:#176b45}
+body{margin:0;background:#f2f6f3;color:#18382a;font-family:Arial,sans-serif}
+header{background:#176b45;color:white;padding:17px;font-size:23px;font-weight:bold;display:flex;justify-content:space-between;align-items:center}
+main{max-width:850px;margin:auto;padding:13px}
+.card{background:white;padding:15px;border-radius:14px;margin-bottom:13px;box-shadow:0 2px 8px #0001}
+input,textarea,button{width:100%;padding:12px;margin:5px 0;border:1px solid #ccd9d0;border-radius:9px;font-size:16px}
+button{background:#176b45;color:white;border:0;font-weight:bold;cursor:pointer}
+.secondary{background:#e6efe9;color:#176b45}
 .danger{background:#b83232}
 #map{height:390px;border-radius:12px}
-.hidden{display:none}
-.plot{border:1px solid #dce6df;padding:12px;margin-top:10px;border-radius:10px}
-.status{font-size:14px;color:#526b5b}
+.status{font-size:13px;color:#64766b}
+.plot{padding:12px;border:1px solid #dce7df;border-radius:10px;margin:10px 0}
+#accountPanel{display:none}
 </style>
 </head>
+
 <body>
-<header>🌿 LandApp</header>
+<header>
+  <span>🌿 LandApp</span>
+  <button style="width:auto;padding:9px 13px" id="accountBtn">บัญชี</button>
+</header>
+
 <main>
 
-<section id="login" class="card">
-<h2>เข้าสู่ระบบเจ้าของ</h2>
-<p class="status">เข้าสู่ระบบเพื่อเข้าถึงข้อมูลแปลงที่ดิน</p>
-<input id="email" type="email" placeholder="อีเมล">
-<input id="password" type="password" placeholder="รหัสผ่าน">
-<button type="button" id="loginBtn">เข้าสู่ระบบ</button>
-<p id="loginMsg"></p>
+<div class="card">
+  <b>จัดการแปลงที่ดิน</b>
+  <p class="status" id="cloudStatus">กำลังตรวจสอบการเชื่อมต่อ Cloud...</p>
+</div>
+
+<div class="card">
+  <h3>ค้นหาสถานที่</h3>
+  <input id="search" placeholder="ค้นหาชื่อสถานที่">
+  <button id="searchBtn">ค้นหา</button>
+</div>
+
+<div class="card">
+  <h3>แผนที่ดาวเทียม</h3>
+  <p class="status">แตะบนแผนที่เพื่อกำหนดขอบเขตแปลง อย่างน้อย 3 จุด</p>
+  <div id="map"></div>
+  <button class="secondary" id="undoBtn">ย้อนจุดล่าสุด</button>
+  <button class="secondary" id="clearBtn">ล้างจุดทั้งหมด</button>
+  <button id="calcBtn">คำนวณพื้นที่</button>
+  <p id="areaText">ยังไม่ได้กำหนดพื้นที่</p>
+</div>
+
+<div class="card">
+  <h3>บันทึกแปลงที่ดิน</h3>
+  <input id="plotName" placeholder="ชื่อแปลงที่ดิน">
+  <textarea id="plotNote" placeholder="รายละเอียด / หมายเหตุ"></textarea>
+  <button id="saveBtn">บันทึกลง Cloud</button>
+  <p id="saveMsg" class="status"></p>
+</div>
+
+<div class="card">
+  <h3>รายการแปลงที่ดิน</h3>
+  <button class="secondary" id="refreshBtn">รีเฟรชรายการ</button>
+  <div id="plots">กำลังโหลด...</div>
+</div>
+
+<section class="card" id="accountPanel">
+  <h3>บัญชีเจ้าของ</h3>
+  <p class="status">เข้าสู่ระบบเพื่อดูและจัดการข้อมูลส่วนตัวบน Cloud</p>
+  <input id="email" type="email" placeholder="อีเมลเจ้าของ">
+  <input id="password" type="password" placeholder="รหัสผ่าน">
+  <button id="loginBtn">เข้าสู่ระบบ</button>
+  <button class="secondary" id="logoutBtn">ออกจากระบบ</button>
+  <p id="loginMsg"></p>
+  <button class="secondary" id="closeAccount">ปิด</button>
 </section>
 
-<section id="app" class="hidden">
-<div class="card">
-<b>LandApp Cloud</b>
-<span id="account" class="status"></span>
-<button class="secondary" id="logoutBtn">ออกจากระบบ</button>
-</div>
-
-<div class="card">
-<h3>ค้นหาสถานที่</h3>
-<input id="search" placeholder="ชื่อสถานที่">
-<button id="searchBtn">ค้นหา</button>
-</div>
-
-<div class="card">
-<h3>แผนที่ดาวเทียม</h3>
-<p class="status">แตะแผนที่เพื่อกำหนดจุดขอบเขตอย่างน้อย 3 จุด</p>
-<div id="map"></div>
-<button class="secondary" id="undoBtn">ย้อนจุดล่าสุด</button>
-<button class="secondary" id="clearBtn">ล้างจุดทั้งหมด</button>
-<button id="calcBtn">คำนวณพื้นที่</button>
-<p id="areaText">ยังไม่ได้กำหนดพื้นที่</p>
-</div>
-
-<div class="card">
-<h3>บันทึกแปลงที่ดิน</h3>
-<input id="plotName" placeholder="ชื่อแปลงที่ดิน">
-<textarea id="plotNote" placeholder="รายละเอียดเพิ่มเติม"></textarea>
-<button id="saveBtn">บันทึกลง Cloud</button>
-<p id="saveMsg"></p>
-</div>
-
-<div class="card">
-<h3>ข้อมูลแปลงที่ดิน</h3>
-<button class="secondary" id="refreshBtn">รีเฟรชข้อมูล</button>
-<div id="plots">กำลังโหลด...</div>
-</div>
-</section>
 </main>
 
 <script>
 "use strict";
 
-/* ใส่ข้อมูลโปรเจกต์ของคุณ */
-const SUPABASE_URL = "cqbwpmaszzutvgwwrkyr";
-const SUPABASE_KEY = "sb_publishable_nxR2zoUwVQcn7GvoYcmzrA_47phH6y0";
+/* ใส่ Project URL และ Publishable Key ของโปรเจกต์เดิม */
+const SUPABASE_URL = "ใส่_PROJECT_URL";
+const SUPABASE_KEY = "ใส่_PUBLISHABLE_KEY";
 
 const db = window.supabase.createClient(
   SUPABASE_URL,
@@ -98,75 +106,38 @@ const db = window.supabase.createClient(
 );
 
 const $ = id => document.getElementById(id);
+
 let map;
 let points=[];
 let markers=[];
 let polygon=null;
 let area=0;
+let currentUser=null;
 
-function message(id,text){
+function msg(id,text){
   $(id).textContent=text;
 }
 
-async function signIn(){
-  const email=$("email").value.trim();
-  const password=$("password").value;
+/* เริ่มต้นแผนที่ */
+function initMap(){
+  map=L.map("map").setView([13.3,101],13);
 
-  if(!email || !password){
-    message("loginMsg","กรุณากรอกอีเมลและรหัสผ่าน");
-    return;
-  }
+  L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    {attribution:"Tiles © Esri"}
+  ).addTo(map);
 
-  $("loginBtn").disabled=true;
-  message("loginMsg","กำลังเข้าสู่ระบบ...");
+  map.on("click",e=>{
+    points.push([e.latlng.lat,e.latlng.lng]);
+    markers.push(L.marker(e.latlng).addTo(map));
+    drawPolygon();
+  });
 
-  try{
-    const {data,error}=await db.auth.signInWithPassword({
-      email,password
-    });
-
-    if(error) throw error;
-    if(!data.session) throw new Error("ไม่พบ Session");
-
-    await showApp();
-  }catch(e){
-    message("loginMsg","เข้าสู่ระบบไม่สำเร็จ: "+e.message);
-  }finally{
-    $("loginBtn").disabled=false;
-  }
-}
-
-async function showApp(){
-  $("login").classList.add("hidden");
-  $("app").classList.remove("hidden");
-
-  const {data}=await db.auth.getUser();
-  $("account").textContent=data.user?.email || "";
-
-  if(!map){
-    map=L.map("map").setView([13.3,101],13);
-
-    L.tileLayer(
-      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-      {attribution:"Esri"}
-    ).addTo(map);
-
-    map.on("click",e=>{
-      points.push([e.latlng.lat,e.latlng.lng]);
-      markers.push(L.marker(e.latlng).addTo(map));
-      drawPolygon();
-    });
-
-    setTimeout(()=>map.invalidateSize(),250);
-  }else{
-    setTimeout(()=>map.invalidateSize(),100);
-  }
-
-  await loadPlots();
+  setTimeout(()=>map.invalidateSize(),300);
 }
 
 function drawPolygon(){
-  if(polygon) map.removeLayer(polygon);
+  if(polygon)map.removeLayer(polygon);
 
   if(points.length>=3){
     polygon=L.polygon(points,{
@@ -176,17 +147,19 @@ function drawPolygon(){
     }).addTo(map);
   }
 
-  message("areaText","กำหนดแล้ว "+points.length+" จุด");
+  msg("areaText","กำหนดแล้ว "+points.length+" จุด");
 }
 
 function clearPoints(){
   markers.forEach(m=>map.removeLayer(m));
   markers=[];
   points=[];
-  if(polygon) map.removeLayer(polygon);
+
+  if(polygon)map.removeLayer(polygon);
   polygon=null;
   area=0;
-  message("areaText","ยังไม่ได้กำหนดพื้นที่");
+
+  msg("areaText","ยังไม่ได้กำหนดพื้นที่");
 }
 
 function undoPoint(){
@@ -196,12 +169,14 @@ function undoPoint(){
   drawPolygon();
 }
 
-function calculate(coords){
+function calculateArea(coords){
   const R=6378137;
   let total=0;
 
   for(let i=0;i<coords.length;i++){
-    const a=coords[i],b=coords[(i+1)%coords.length];
+    const a=coords[i];
+    const b=coords[(i+1)%coords.length];
+
     const lat1=a[0]*Math.PI/180;
     const lat2=b[0]*Math.PI/180;
     const lon1=a[1]*Math.PI/180;
@@ -209,36 +184,140 @@ function calculate(coords){
 
     total+=(lon2-lon1)*(2+Math.sin(lat1)+Math.sin(lat2));
   }
+
   return Math.abs(total*R*R/2);
 }
 
 function calcArea(){
   if(points.length<3){
-    message("areaText","ต้องกำหนดอย่างน้อย 3 จุด");
+    msg("areaText","ต้องกำหนดอย่างน้อย 3 จุด");
     return;
   }
 
-  area=calculate(points);
-  const rai=Math.floor(area/1600);
-  const ngan=Math.floor(area%1600/400);
-  const wah=area%400/4;
+  area=calculateArea(points);
 
-  message("areaText",
+  const rai=Math.floor(area/1600);
+  const ngan=Math.floor((area%1600)/400);
+  const wah=(area%400)/4;
+
+  msg("areaText",
     area.toFixed(2)+" ตร.ม. | "+
     rai+" ไร่ "+ngan+" งาน "+wah.toFixed(2)+" ตร.วา"
   );
 }
 
+/* ค้นหาสถานที่ */
+async function searchPlace(){
+  const q=$("search").value.trim();
+  if(!q)return;
+
+  try{
+    const r=await fetch(
+      "https://nominatim.openstreetmap.org/search?format=json&q="+encodeURIComponent(q)
+    );
+
+    const results=await r.json();
+
+    if(!results.length){
+      alert("ไม่พบสถานที่");
+      return;
+    }
+
+    map.setView([+results[0].lat,+results[0].lon],17);
+  }catch(e){
+    alert("ค้นหาไม่สำเร็จ กรุณาลองใหม่");
+  }
+}
+
+/* แสดงสถานะบัญชี */
+async function checkAccount(){
+  const {data,error}=await db.auth.getSession();
+
+  if(error){
+    currentUser=null;
+    msg("cloudStatus","ตรวจสอบบัญชีไม่สำเร็จ");
+    $("plots").textContent="ยังไม่สามารถโหลดข้อมูล Cloud ได้";
+    return;
+  }
+
+  currentUser=data.session?.user||null;
+
+  if(currentUser){
+    msg("cloudStatus","เชื่อมต่อ Cloud แล้ว: "+currentUser.email);
+    await loadPlots();
+  }else{
+    msg("cloudStatus","ยังไม่ได้เข้าสู่ระบบเจ้าของ ข้อมูล Cloud ถูกล็อกไว้");
+    $("plots").textContent="กรุณาเข้าสู่ระบบเจ้าของผ่านเมนูบัญชี เพื่อดูข้อมูลแปลง";
+  }
+}
+
+/* เข้าสู่ระบบเจ้าของ */
+async function signIn(){
+  const email=$("email").value.trim();
+  const password=$("password").value;
+
+  if(!email||!password){
+    msg("loginMsg","กรุณากรอกอีเมลและรหัสผ่าน");
+    return;
+  }
+
+  $("loginBtn").disabled=true;
+  msg("loginMsg","กำลังเข้าสู่ระบบ...");
+
+  try{
+    const {data,error}=await db.auth.signInWithPassword({
+      email,password
+    });
+
+    if(error)throw error;
+
+    currentUser=data.user;
+    $("accountPanel").style.display="none";
+    $("password").value="";
+    await checkAccount();
+  }catch(e){
+    msg("loginMsg","เข้าสู่ระบบไม่สำเร็จ: "+e.message);
+  }finally{
+    $("loginBtn").disabled=false;
+  }
+}
+
+async function signOut(){
+  const {error}=await db.auth.signOut();
+
+  if(error){
+    msg("loginMsg",error.message);
+    return;
+  }
+
+  currentUser=null;
+  $("password").value="";
+  $("accountPanel").style.display="none";
+  await checkAccount();
+}
+
+/* บันทึกข้อมูล */
 async function savePlot(){
+  if(!currentUser){
+    msg("saveMsg","กรุณาเข้าสู่ระบบเจ้าของผ่านเมนูบัญชีก่อนบันทึก");
+    return;
+  }
+
   const name=$("plotName").value.trim();
   const note=$("plotNote").value.trim();
 
-  if(!name)return message("saveMsg","กรุณาใส่ชื่อแปลง");
-  if(points.length<3 || area<=0)
-    return message("saveMsg","กรุณาวาดขอบเขตและคำนวณพื้นที่ก่อน");
+  if(!name){
+    msg("saveMsg","กรุณาใส่ชื่อแปลง");
+    return;
+  }
+
+  if(points.length<3||area<=0){
+    msg("saveMsg","กรุณาวาดขอบเขตและคำนวณพื้นที่ก่อน");
+    return;
+  }
 
   $("saveBtn").disabled=true;
-  message("saveMsg","กำลังบันทึก...");
+  msg("saveMsg","กำลังบันทึก...");
 
   try{
     const {error}=await db.from("plots").insert({
@@ -250,26 +329,33 @@ async function savePlot(){
 
     if(error)throw error;
 
-    message("saveMsg","บันทึกสำเร็จแล้ว");
+    msg("saveMsg","บันทึกสำเร็จแล้ว");
     $("plotName").value="";
     $("plotNote").value="";
     clearPoints();
     await loadPlots();
   }catch(e){
-    message("saveMsg","บันทึกไม่สำเร็จ: "+e.message);
+    msg("saveMsg","บันทึกไม่สำเร็จ: "+e.message);
   }finally{
     $("saveBtn").disabled=false;
   }
 }
 
+/* โหลดรายการแปลง */
 async function loadPlots(){
+  if(!currentUser){
+    $("plots").textContent="กรุณาเข้าสู่ระบบเจ้าของเพื่อดูข้อมูล Cloud";
+    return;
+  }
+
   $("plots").textContent="กำลังโหลดข้อมูล...";
 
   const {data,error}=await db.from("plots")
-    .select("*").order("created_at",{ascending:false});
+    .select("*")
+    .order("created_at",{ascending:false});
 
   if(error){
-    $("plots").textContent="โหลดไม่สำเร็จ: "+error.message;
+    $("plots").textContent="โหลดข้อมูลไม่สำเร็จ: "+error.message;
     return;
   }
 
@@ -304,66 +390,51 @@ async function loadPlots(){
 }
 
 async function deletePlot(id){
+  if(!currentUser)return;
   if(!confirm("ยืนยันการลบแปลงนี้?"))return;
 
-  const {error}=await db.from("plots").delete().eq("id",id);
+  const {error}=await db.from("plots")
+    .delete()
+    .eq("id",id);
 
   if(error){
     alert("ลบไม่สำเร็จ: "+error.message);
     return;
   }
+
   await loadPlots();
 }
 
-async function searchPlace(){
-  const q=$("search").value.trim();
-  if(!q)return;
+/* ปุ่มต่าง ๆ */
+$("accountBtn").onclick=()=>{
+  $("accountPanel").style.display=
+    $("accountPanel").style.display==="block"?"none":"block";
+};
 
-  try{
-    const r=await fetch(
-      "https://nominatim.openstreetmap.org/search?format=json&q="+encodeURIComponent(q)
-    );
-    const results=await r.json();
+$("closeAccount").onclick=()=>{
+  $("accountPanel").style.display="none";
+};
 
-    if(!results.length)return alert("ไม่พบสถานที่");
+$("loginBtn").onclick=signIn;
+$("logoutBtn").onclick=signOut;
+$("saveBtn").onclick=savePlot;
+$("calcBtn").onclick=calcArea;
+$("clearBtn").onclick=clearPoints;
+$("undoBtn").onclick=undoPoint;
+$("searchBtn").onclick=searchPlace;
+$("refreshBtn").onclick=loadPlots;
 
-    map.setView([+results[0].lat,+results[0].lon],17);
-  }catch(e){
-    alert("ค้นหาไม่สำเร็จ");
-  }
-}
-
-async function logout(){
-  await db.auth.signOut();
-  $("app").classList.add("hidden");
-  $("login").classList.remove("hidden");
-  $("password").value="";
-  message("loginMsg","ออกจากระบบแล้ว");
-}
-
-$("loginBtn").addEventListener("click",signIn);
-$("logoutBtn").addEventListener("click",logout);
-$("saveBtn").addEventListener("click",savePlot);
-$("calcBtn").addEventListener("click",calcArea);
-$("clearBtn").addEventListener("click",clearPoints);
-$("undoBtn").addEventListener("click",undoPoint);
-$("searchBtn").addEventListener("click",searchPlace);
-$("refreshBtn").addEventListener("click",loadPlots);
+/* เริ่มแอป */
+initMap();
+checkAccount();
 
 db.auth.onAuthStateChange((event,session)=>{
-  if(event==="SIGNED_IN" && session){
-    showApp();
+  currentUser=session?.user||null;
+
+  if(event==="SIGNED_IN"||event==="SIGNED_OUT"){
+    setTimeout(checkAccount,0);
   }
 });
-
-(async()=>{
-  const {data,error}=await db.auth.getSession();
-  if(error){
-    message("loginMsg","ตรวจสอบ Session ไม่สำเร็จ");
-    return;
-  }
-  if(data.session)await showApp();
-})();
 
 if("serviceWorker" in navigator){
   window.addEventListener("load",()=>{
