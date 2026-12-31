@@ -4,164 +4,167 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17251c">
 <title>LandApp</title>
-<meta name="theme-color" content="#176b45">
 <link rel="manifest" href="./manifest.json">
-<link rel="apple-touch-icon" href="./icon.png">
-
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- background:#f1f6f2;
- color:#193b2a;
- font-family:Arial,sans-serif
+body{margin:0;font-family:Arial,sans-serif;color:#fff;background:#17251c}
+button,input,textarea{font:inherit}
+button{cursor:pointer;border:0}
+#map{position:fixed;inset:0;z-index:1}
+.top{position:fixed;z-index:400;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none}
+.top>*{pointer-events:auto}
+.brand,.settings{background:#17251ce8;color:white;border-radius:12px;padding:13px 17px;font-weight:bold}
+.settings{font-size:20px}
+.side{position:fixed;z-index:400;top:70px;left:12px;bottom:12px;width:300px;max-width:calc(100vw - 24px);display:flex;flex-direction:column;gap:9px}
+.profile{background:#17251ce8;padding:13px;border-radius:13px}
+.profile strong{font-size:17px}
+.muted{font-size:12px;color:#cbd5ce;margin-top:4px}
+.add{height:52px;background:#e63838;color:white;border-radius:12px;font-size:27px}
+#plotList{overflow:auto;display:flex;flex-direction:column;gap:8px}
+.plot{background:#fff;color:#222;border-radius:12px;padding:12px;border:2px solid transparent}
+.plot.active{border-color:#e63838}
+.plot h3{margin:0 0 7px;font-size:16px}
+.plot p{margin:4px 0;font-size:13px;color:#555}
+.area{font-weight:bold;font-size:16px}
+.actions{display:flex;gap:6px;margin-top:9px}
+.actions button{flex:1;padding:9px 4px;border-radius:8px;font-weight:bold}
+.red{background:#e63838;color:white}
+.green{background:#176b45;color:white}
+.gray{background:#e6eee8;color:#23432e}
+.search{position:fixed;z-index:400;top:70px;right:12px;display:flex;gap:5px;width:min(300px,calc(100vw - 340px))}
+.search input{min-width:0;flex:1;padding:12px;border:0;border-radius:10px}
+.search button{background:#e63838;color:white;border-radius:10px;padding:0 15px}
+.tools{position:fixed;z-index:400;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px}
+.tool{width:47px;height:47px;border-radius:12px;background:#17251ce8;color:white;font-size:21px}
+.bottom{position:fixed;z-index:400;right:12px;bottom:12px}
+.bottom button{padding:13px 17px;border-radius:10px;font-weight:bold}
+.editor{position:fixed;z-index:600;left:50%;bottom:12px;transform:translateX(-50%);width:min(430px,calc(100vw - 24px));background:#17251cf5;border-radius:15px;padding:14px;display:none;box-shadow:0 5px 30px #0006}
+.editor h3{margin:0 0 10px}
+.editor input,.editor textarea{width:100%;padding:11px;margin:5px 0 9px;border:0;border-radius:8px;color:#222}
+.editor textarea{height:55px}
+.flex{display:flex;gap:7px}
+.flex button{flex:1;padding:11px;border-radius:8px;margin-top:7px}
+#detail{display:none;position:fixed;z-index:500;right:12px;top:70px;bottom:12px;width:350px;max-width:calc(100vw - 24px);background:#17251cf2;border-radius:15px;padding:14px;overflow:auto}
+#detail h2{font-size:19px;margin:0}
+.detailHead{display:flex;justify-content:space-between;align-items:center;gap:5px}
+.detailHead button{padding:9px;border-radius:8px}
+.detailInfo{font-size:13px;color:#cbd5ce;margin:9px 0}
+.log{background:white;color:#222;border-radius:10px;padding:12px;margin:9px 0}
+.log strong{display:block;margin-bottom:7px}
+.log p{font-size:13px;margin:5px 0}
+.log button{width:100%;padding:8px;border-radius:7px;margin-top:5px}
+.modal{display:none;position:fixed;z-index:1000;inset:0;background:#0009;align-items:center;justify-content:center;padding:15px}
+.modalbox{width:min(420px,100%);max-height:90vh;overflow:auto;background:white;color:#222;border-radius:15px;padding:18px}
+.modalbox h3{margin:0 0 12px}
+.modalbox label{display:block;font-size:13px;margin-top:9px}
+.modalbox input,.modalbox textarea{width:100%;padding:11px;border:1px solid #ccc;border-radius:8px;margin-top:5px;color:#222}
+.modalbox button{width:100%;padding:12px;border-radius:8px;margin-top:8px}
+.empty{background:#17251ce8;padding:15px;border-radius:10px;text-align:center;font-size:13px}
+@media(max-width:650px){
+ .side{top:auto;bottom:70px;left:8px;width:190px;max-height:42vh}
+ .profile{padding:9px}
+ .profile strong{font-size:14px}
+ .search{top:65px;right:8px;width:190px}
+ .tools{right:8px}
+ .tool{width:42px;height:42px}
+ #detail{top:auto;bottom:8px;right:8px;width:calc(100vw - 16px);max-height:60vh}
+ .bottom{right:8px;bottom:8px}
 }
-header{
- background:#176b45;
- color:white;
- padding:16px;
- display:flex;
- align-items:center;
- justify-content:space-between;
- font-size:22px;
- font-weight:bold;
- position:sticky;
- top:0;
- z-index:1000
-}
-header button{width:auto;margin:0;background:#ffffff;color:#176b45}
-main{max-width:950px;margin:auto;padding:12px}
-.card{
- background:white;
- border-radius:15px;
- padding:15px;
- margin-bottom:13px;
- box-shadow:0 2px 9px #0000000c
-}
-h3{margin-top:0}
-input,textarea,button{
- width:100%;
- padding:12px;
- margin:5px 0;
- border-radius:9px;
- border:1px solid #d5e1d8;
- font-size:15px
-}
-textarea{min-height:75px;resize:vertical}
-button{
- background:#176b45;
- color:white;
- border:0;
- font-weight:bold;
- cursor:pointer
-}
-button:disabled{opacity:.5}
-.secondary{background:#e6f0e9;color:#176b45}
-.danger{background:#b83232;color:white}
-#map{
- height:420px;
- width:100%;
- border-radius:12px;
- z-index:1
-}
-.status{font-size:13px;color:#64766b}
-.plot{
- border:1px solid #dce8df;
- border-radius:11px;
- padding:12px;
- margin:10px 0
-}
-.plot-name{font-weight:bold;font-size:17px}
-.plot-area{color:#176b45;font-size:14px;margin:7px 0}
-.actions{display:flex;gap:7px;flex-wrap:wrap}
-.actions button{flex:1;min-width:90px}
-#accountPanel{display:none}
-#editStatus{
- background:#fff5d9;
- color:#795300;
- padding:10px;
- border-radius:9px;
- display:none;
- margin:8px 0
-}
-#empty{color:#777;text-align:center;padding:20px}
 </style>
 </head>
 
 <body>
+<div id="map"></div>
 
-<header>
- <span>🌿 LandApp</span>
- <button id="accountBtn">บัญชีเจ้าของ</button>
-</header>
-
-<main>
-
-<div class="card">
- <b>ระบบจัดการแปลงที่ดิน</b>
- <p class="status" id="cloudStatus">กำลังตรวจสอบ Cloud...</p>
+<div class="top">
+ <div class="brand">🌿 LandApp</div>
+ <button class="settings" id="accountBtn">⚙</button>
 </div>
 
-<div class="card">
- <h3>ค้นหาสถานที่</h3>
- <input id="search" placeholder="ค้นหาสถานที่ เช่น ชลบุรี">
- <button id="searchBtn">ค้นหาสถานที่</button>
+<div class="search" id="searchBox">
+ <input id="search" placeholder="ค้นหาสถานที่">
+ <button id="searchBtn">⌕</button>
 </div>
 
-<div class="card">
- <h3>🗺️ แผนที่ดาวเทียม</h3>
- <p class="status">
- แตะบนแผนที่เพื่อเพิ่มจุดขอบเขต อย่างน้อย 3 จุด
- สามารถลากจุดเพื่อปรับตำแหน่งได้
- </p>
-
- <div id="map"></div>
-
- <div id="editStatus"></div>
-
- <button class="secondary" id="undoBtn">ย้อนจุดล่าสุด</button>
- <button class="secondary" id="clearBtn">ล้างจุดที่กำลังวาด</button>
- <button class="secondary" id="cancelEditBtn" style="display:none">
- ยกเลิกการแก้ไข
- </button>
- <button id="calcBtn">คำนวณพื้นที่</button>
-
- <p id="areaText">ยังไม่ได้กำหนดพื้นที่</p>
+<div class="side" id="sidebar">
+ <div class="profile">
+  <strong>🌱 แปลงที่ดินของฉัน</strong>
+  <div class="muted" id="cloudStatus">กำลังเชื่อมต่อ Cloud...</div>
+ </div>
+ <button class="add" id="addBtn">＋</button>
+ <div id="plotList"><div class="empty">กำลังโหลดแปลง...</div></div>
 </div>
 
-<div class="card">
- <h3>📝 ข้อมูลแปลง</h3>
- <input id="plotName" placeholder="ชื่อแปลง เช่น แปลงที่ 1">
- <textarea id="plotNote" placeholder="รายละเอียด / หมายเหตุ"></textarea>
- <button id="saveBtn">บันทึกแปลง</button>
- <p class="status" id="saveMsg"></p>
+<div class="tools" id="tools">
+ <button class="tool" id="locateBtn">◎</button>
+ <button class="tool" id="northBtn">⌖</button>
 </div>
 
-<div class="card">
- <h3>📍 แปลงที่บันทึกไว้</h3>
- <button class="secondary" id="refreshBtn">รีเฟรชข้อมูล</button>
- <div id="plots">
- <div id="empty">กำลังโหลด...</div>
+<div class="bottom" id="bottom">
+ <button class="red" id="editSelectedBtn">แก้ไขแปลง</button>
+</div>
+
+<div class="editor" id="editor">
+ <h3 id="editorTitle">เพิ่มแปลง</h3>
+ <input id="plotName" placeholder="ชื่อแปลง">
+ <textarea id="plotNote" placeholder="หมายเหตุ"></textarea>
+ <div id="areaText" class="muted">แตะแผนที่เพื่อกำหนดจุดอย่างน้อย 3 จุด</div>
+ <div class="flex">
+  <button class="gray" id="undoBtn">ย้อนจุด</button>
+  <button class="gray" id="clearBtn">ล้างจุด</button>
+ </div>
+ <div class="flex">
+  <button class="red" id="savePlotBtn">บันทึกแปลง</button>
+  <button class="gray" id="closeEditorBtn">ปิด</button>
+ </div>
+ <div id="editorMsg" class="muted"></div>
+</div>
+
+<section id="detail">
+ <div class="detailHead">
+  <h2 id="detailName">ข้อมูลแปลง</h2>
+  <button class="gray" id="backBtn">← กลับ</button>
+ </div>
+ <div class="detailInfo" id="detailArea"></div>
+ <div class="detailInfo">แผนที่แสดงเฉพาะแปลงนี้</div>
+ <button class="red" id="addLogBtn" style="width:100%;padding:13px;font-size:20px">＋ เพิ่มข้อมูล</button>
+ <h3 style="font-size:16px;margin-top:18px">ประวัติการบันทึก</h3>
+ <div id="logList"></div>
+</section>
+
+<div class="modal" id="accountModal">
+ <div class="modalbox">
+  <h3>⚙ บัญชีเจ้าของ</h3>
+  <p id="accountStatus"></p>
+  <input id="email" type="email" placeholder="อีเมล">
+  <input id="password" type="password" placeholder="รหัสผ่าน">
+  <button class="red" id="loginBtn">เข้าสู่ระบบ</button>
+  <button class="gray" id="logoutBtn">ออกจากระบบ</button>
+  <button class="gray" id="closeAccountBtn">ปิด</button>
+  <p id="loginMsg"></p>
  </div>
 </div>
 
-<div class="card" id="accountPanel">
- <h3>บัญชีเจ้าของ</h3>
- <p class="status">
- เข้าสู่ระบบเพื่อเข้าถึงข้อมูลแปลงส่วนตัวบน Cloud
- </p>
- <input id="email" type="email" placeholder="อีเมล">
- <input id="password" type="password" placeholder="รหัสผ่าน">
- <button id="loginBtn">เข้าสู่ระบบ</button>
- <button class="secondary" id="logoutBtn">ออกจากระบบ</button>
- <button class="secondary" id="closeAccount">ปิด</button>
- <p id="loginMsg"></p>
+<div class="modal" id="logModal">
+ <div class="modalbox">
+  <h3 id="logFormTitle">＋ บันทึกข้อมูล</h3>
+  <label>วันที่</label>
+  <input type="date" id="logDate">
+  <label>ความเร็ว (เมตร/วินาที)</label>
+  <input type="number" id="logSpeed" min="0" step="0.1" placeholder="เช่น 5">
+  <label>ระยะห่างเส้น (เมตร)</label>
+  <input type="number" id="logSpacing" min="0.1" step="0.1" placeholder="เช่น 6">
+  <label>รายละเอียดเพิ่มเติม</label>
+  <textarea id="logNote" rows="3"></textarea>
+  <button class="red" id="saveLogBtn">บันทึกข้อมูล</button>
+  <button class="gray" id="closeLogBtn">ยกเลิก</button>
+  <p id="logMsg"></p>
+ </div>
 </div>
-
-</main>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -169,690 +172,476 @@ button:disabled{opacity:.5}
 <script>
 "use strict";
 
-/* ==================================
-   1. ตั้งค่า SUPABASE
-================================== */
+/* ใส่ Project URL และ Publishable Key เดิมตรงนี้ */
+const SUPABASE_URL="https://cqbwpmaszzutvgwwrkyr.supabase.co";
+const SUPABASE_KEY="sb_publishable_nxR2zoUwVQcn7GvoYcmzrA_47phH6y0";
 
-const SUPABASE_URL = "https://cqbwpmaszzutvgwwrkyr.supabase.co";
-const SUPABASE_KEY = "sb_publishable_nxR2zoUwVQcn7GvoYcmzrA_47phH6y0";
+const configured=SUPABASE_URL.startsWith("https://")&&
+ SUPABASE_URL.includes(".supabase.co")&&
+ !SUPABASE_URL.includes("ใส่_")&&
+ SUPABASE_KEY.length>20&&!SUPABASE_KEY.includes("ใส่_");
 
-const configured =
- SUPABASE_URL.startsWith("https://") &&
- SUPABASE_URL.includes(".supabase.co") &&
- !SUPABASE_URL.includes("ใส่_") &&
- SUPABASE_KEY.length > 20 &&
- !SUPABASE_KEY.includes("ใส่_");
-
-let db = null;
-
-if(configured && window.supabase){
- db=window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY,
-  {
-   auth:{
-    persistSession:true,
-    autoRefreshToken:true,
-    detectSessionInUrl:true
-   }
-  }
- );
-}
-
-/* ==================================
-   2. ตัวแปรระบบ
-================================== */
+const db=configured&&window.supabase?
+ window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
+  auth:{persistSession:true,autoRefreshToken:true}
+ }):null;
 
 const $=id=>document.getElementById(id);
 
-let map;
-let savedLayer;
-let editPolygon=null;
-let points=[];
-let markers=[];
-let area=0;
-let activePlotId=null;
-let currentUser=null;
-let plotsData=[];
-
-/* ==================================
-   3. แผนที่
-================================== */
+let map,savedLayer,editLayer,detailLayer;
+let points=[],markers=[];
+let plots=[],selectedPlot=null,currentUser=null;
+let mode="view",editingId=null,editingLogId=null;
 
 function initMap(){
-
  map=L.map("map").setView([13.3,101],12);
 
+ // ภาพดาวเทียม
  L.tileLayer(
   "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-  {
-   maxZoom:19,
-   attribution:"Tiles © Esri"
-  }
+  {maxZoom:19,attribution:"Tiles © Esri"}
+ ).addTo(map);
+
+ // ถนนและเส้นทาง
+ L.tileLayer(
+  "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}",
+  {maxZoom:19,attribution:"Transportation © Esri"}
+ ).addTo(map);
+
+ // ชื่อสถานที่และขอบเขต
+ L.tileLayer(
+  "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
+  {maxZoom:19,attribution:"Places © Esri"}
  ).addTo(map);
 
  savedLayer=L.featureGroup().addTo(map);
 
  map.on("click",e=>{
+  if(mode!=="draw"&&mode!=="edit")return;
   points.push([e.latlng.lat,e.latlng.lng]);
-  addEditableMarker(e.latlng);
-  area=0;
-  drawEditPolygon();
+  addMarker(e.latlng);
+  drawEditing();
  });
 
  setTimeout(()=>map.invalidateSize(),500);
 }
 
-/* ==================================
-   4. จุดที่แก้ไขได้
-================================== */
+function calcArea(c){
+ const R=6378137;let sum=0;
+ for(let i=0;i<c.length;i++){
+  const a=c[i],b=c[(i+1)%c.length];
+  const lat1=a[0]*Math.PI/180,lat2=b[0]*Math.PI/180;
+  const lon1=a[1]*Math.PI/180,lon2=b[1]*Math.PI/180;
+  sum+=(lon2-lon1)*(2+Math.sin(lat1)+Math.sin(lat2));
+ }
+ return Math.abs(sum*R*R/2);
+}
 
-function addEditableMarker(latlng){
+function thaiArea(v){
+ const rai=Math.floor(v/1600);
+ const ngan=Math.floor(v%1600/400);
+ const wah=(v%400)/4;
+ return `${rai} ไร่ ${ngan} งาน ${wah.toFixed(1)} ตร.วา`;
+}
 
- const marker=L.marker(latlng,{
-  draggable:true
- }).addTo(map);
-
+function addMarker(ll){
+ const marker=L.marker(ll,{draggable:true}).addTo(map);
  markers.push(marker);
-
- marker.on("dragend",()=>{
-  const index=markers.indexOf(marker);
-  const pos=marker.getLatLng();
-
-  if(index>=0){
-   points[index]=[pos.lat,pos.lng];
-   area=0;
-   drawEditPolygon();
-  }
+ marker.on("drag",()=>{
+  const i=markers.indexOf(marker);
+  if(i<0)return;
+  const p=marker.getLatLng();
+  points[i]=[p.lat,p.lng];
+  drawEditing();
  });
 }
 
-function drawEditPolygon(){
-
- if(editPolygon){
-  map.removeLayer(editPolygon);
-  editPolygon=null;
- }
-
+function drawEditing(){
+ if(editLayer)map.removeLayer(editLayer);
+ editLayer=null;
  if(points.length>=3){
-  editPolygon=L.polygon(points,{
-   color:"#00df82",
-   weight:3,
-   fillColor:"#00df82",
-   fillOpacity:.25
+  editLayer=L.polygon(points,{
+   color:"#ff3333",weight:4,fillColor:"#ff3333",fillOpacity:.25
   }).addTo(map);
  }
-
- $("areaText").textContent=
-  "กำหนดแล้ว "+points.length+" จุด";
+ const a=points.length>=3?calcArea(points):0;
+ $("areaText").textContent=points.length+" จุด"+(a?" · "+a.toFixed(1)+" ตร.ม. · "+thaiArea(a):"");
 }
 
-/* ==================================
-   5. ล้างและย้อนจุด
-================================== */
-
-function clearEditing(){
-
+function clearPoints(){
  markers.forEach(m=>map.removeLayer(m));
  markers=[];
-
- if(editPolygon){
-  map.removeLayer(editPolygon);
-  editPolygon=null;
- }
-
  points=[];
- area=0;
- activePlotId=null;
+ if(editLayer)map.removeLayer(editLayer);
+ editLayer=null;
+ drawEditing();
+}
 
+function resetEditor(){
+ clearPoints();
+ editingId=null;
+ mode="view";
+ $("editor").style.display="none";
  $("plotName").value="";
  $("plotNote").value="";
- $("editStatus").style.display="none";
- $("cancelEditBtn").style.display="none";
- $("saveBtn").textContent="บันทึกแปลง";
- $("areaText").textContent="ยังไม่ได้กำหนดพื้นที่";
+ $("editorTitle").textContent="เพิ่มแปลง";
+ $("savePlotBtn").textContent="บันทึกแปลง";
+ $("editorMsg").textContent="";
 }
 
-function undoPoint(){
-
- if(!points.length)return;
-
- points.pop();
-
- const marker=markers.pop();
- if(marker)map.removeLayer(marker);
-
- area=0;
- drawEditPolygon();
+function startNew(){
+ if(!currentUser){openAccount();return}
+ leaveDetail();
+ resetEditor();
+ mode="draw";
+ $("editor").style.display="block";
+ $("editorMsg").textContent="แตะแผนที่เพื่อกำหนดขอบเขต";
 }
 
-function cancelEditing(){
- clearEditing();
- $("saveMsg").textContent="ยกเลิกการแก้ไขแล้ว";
-}
-
-/* ==================================
-   6. คำนวณพื้นที่
-================================== */
-
-function calculateArea(coords){
-
- const R=6378137;
- let total=0;
-
- for(let i=0;i<coords.length;i++){
-
-  const a=coords[i];
-  const b=coords[(i+1)%coords.length];
-
-  const lat1=a[0]*Math.PI/180;
-  const lat2=b[0]*Math.PI/180;
-  const lon1=a[1]*Math.PI/180;
-  const lon2=b[1]*Math.PI/180;
-
-  total+=(lon2-lon1)*
-   (2+Math.sin(lat1)+Math.sin(lat2));
- }
-
- return Math.abs(total*R*R/2);
-}
-
-function formatArea(value){
-
- const rai=Math.floor(value/1600);
- const ngan=Math.floor((value%1600)/400);
- const wah=(value%400)/4;
-
- return value.toFixed(2)+" ตร.ม. | "+
-  rai+" ไร่ "+ngan+" งาน "+wah.toFixed(2)+" ตร.วา";
-}
-
-function calculateCurrentArea(){
-
- if(points.length<3){
-  alert("กรุณากำหนดอย่างน้อย 3 จุด");
-  return;
- }
-
- area=calculateArea(points);
-
- $("areaText").textContent=formatArea(area);
-}
-
-/* ==================================
-   7. โหลดแปลงทั้งหมดบนแผนที่
-================================== */
-
-function renderSavedPlots(data){
-
+function renderMap(){
  savedLayer.clearLayers();
-
- data.forEach(p=>{
-
-  if(!Array.isArray(p.points)||p.points.length<3)return;
-
-  const layer=L.polygon(p.points,{
-   color:"#176b45",
-   weight:3,
-   fillColor:"#00aa66",
-   fillOpacity:.23
+ plots.forEach(p=>{
+  if(!p.points||p.points.length<3)return;
+  const poly=L.polygon(p.points,{
+   color:"#ff3333",weight:3,fillColor:"#ff3333",fillOpacity:.2
   });
-
-  layer.bindTooltip(p.name||"แปลงที่ดิน");
-
-  layer.on("click",()=>{
-   editPlot(p);
-  });
-
-  savedLayer.addLayer(layer);
+  poly.bindTooltip(p.name||"แปลงที่ดิน");
+  poly.on("click",()=>selectPlot(p));
+  savedLayer.addLayer(poly);
  });
 }
 
-/* ==================================
-   8. เปิดแปลงเพื่อแก้ไข
-================================== */
-
-function editPlot(p){
-
- clearEditing();
-
- activePlotId=p.id;
-
- $("plotName").value=p.name||"";
- $("plotNote").value=p.note||"";
-
- points=p.points.map(x=>[
-  Number(x[0]),
-  Number(x[1])
- ]);
-
- points.forEach(x=>{
-  addEditableMarker(L.latLng(x[0],x[1]));
- });
-
- drawEditPolygon();
- calculateCurrentArea();
-
- $("editStatus").style.display="block";
- $("editStatus").textContent=
-  "กำลังแก้ไข: "+p.name+
-  " — ลากจุดสีเขียวเพื่อปรับขอบเขต";
-
- $("cancelEditBtn").style.display="block";
- $("saveBtn").textContent="บันทึกการแก้ไข";
-
- if(editPolygon){
-  map.fitBounds(editPolygon.getBounds(),{
-   padding:[35,35]
-  });
+function renderList(){
+ $("plotList").replaceChildren();
+ if(!plots.length){
+  const e=document.createElement("div");
+  e.className="empty";e.textContent="ยังไม่มีแปลงที่บันทึก";
+  $("plotList").append(e);return;
  }
-
- $("plotName").scrollIntoView({
-  behavior:"smooth",
-  block:"center"
+ plots.forEach(p=>{
+  const card=document.createElement("div");
+  card.className="plot"+(selectedPlot?.id===p.id?" active":"");
+  const h=document.createElement("h3");h.textContent=p.name||"ไม่มีชื่อ";
+  const a=document.createElement("div");a.className="area";
+  a.textContent=thaiArea(Number(p.area)||0);
+  const sqm=document.createElement("p");
+  sqm.textContent=(Number(p.area)||0).toFixed(1)+" ตารางเมตร";
+  const note=document.createElement("p");note.textContent=p.note||"";
+  const actions=document.createElement("div");actions.className="actions";
+  const view=document.createElement("button");view.className="green";view.textContent="ดูข้อมูล";
+  view.onclick=()=>openDetail(p);
+  const edit=document.createElement("button");edit.className="gray";edit.textContent="แก้ไข";
+  edit.onclick=()=>editPlot(p);
+  const del=document.createElement("button");del.className="red";del.textContent="ลบ";
+  del.onclick=()=>deletePlot(p.id);
+  actions.append(view,edit,del);
+  card.append(h,a,sqm,note,actions);
+  card.onclick=()=>selectPlot(p);
+  $("plotList").append(card);
  });
 }
 
-/* ==================================
-   9. ตรวจสอบบัญชี
-================================== */
-
-async function checkAccount(){
-
- if(!db){
-  currentUser=null;
-  $("cloudStatus").textContent=
-   "ยังไม่ได้ตั้งค่า Supabase URL / Publishable Key";
-  $("plots").textContent=
-   "กรุณาตั้งค่า Supabase ก่อนใช้งาน Cloud";
-  return;
- }
-
- try{
-
-  const {data,error}=await db.auth.getSession();
-
-  if(error)throw error;
-
-  currentUser=data.session?.user||null;
-
-  if(currentUser){
-   $("cloudStatus").textContent=
-    "เชื่อมต่อ Cloud แล้ว: "+currentUser.email;
-   await loadPlots();
-  }else{
-   $("cloudStatus").textContent=
-    "ยังไม่ได้เข้าสู่ระบบเจ้าของ";
-   $("plots").textContent=
-    "กดบัญชีเจ้าของเพื่อเข้าสู่ระบบและดูแปลง";
-   savedLayer.clearLayers();
-  }
-
- }catch(e){
-  $("cloudStatus").textContent=
-   "เชื่อมต่อไม่สำเร็จ: "+e.message;
- }
+function selectPlot(p){
+ selectedPlot=p;renderList();
+ if(p.points?.length>=3)map.fitBounds(L.latLngBounds(p.points),{padding:[40,40]});
 }
-
-/* ==================================
-   10. เข้าสู่ระบบ
-================================== */
-
-async function signIn(){
-
- if(!db){
-  $("loginMsg").textContent=
-   "กรุณาตั้งค่า Supabase URL และ Key ก่อน";
-  return;
- }
-
- const email=$("email").value.trim();
- const password=$("password").value;
-
- if(!email||!password){
-  $("loginMsg").textContent=
-   "กรุณากรอกอีเมลและรหัสผ่าน";
-  return;
- }
-
- $("loginBtn").disabled=true;
- $("loginMsg").textContent="กำลังเข้าสู่ระบบ...";
-
- try{
-
-  const {data,error}=await db.auth.signInWithPassword({
-   email,password
-  });
-
-  if(error)throw error;
-
-  currentUser=data.user;
-  $("password").value="";
-  $("accountPanel").style.display="none";
-
-  await loadPlots();
-
- }catch(e){
-  $("loginMsg").textContent=
-   "เข้าสู่ระบบไม่สำเร็จ: "+e.message;
- }finally{
-  $("loginBtn").disabled=false;
- }
-}
-
-async function signOut(){
-
- if(!db)return;
-
- const {error}=await db.auth.signOut();
-
- if(error){
-  $("loginMsg").textContent=error.message;
-  return;
- }
-
- currentUser=null;
- $("accountPanel").style.display="none";
- clearEditing();
-
- await checkAccount();
-}
-
-/* ==================================
-   11. โหลดรายการแปลง
-================================== */
 
 async function loadPlots(){
-
- if(!db||!currentUser){
-  $("plots").textContent=
-   "กรุณาเข้าสู่ระบบเจ้าของก่อน";
-  return;
- }
-
- $("plots").textContent="กำลังโหลด...";
-
- const {data,error}=await db
-  .from("plots")
-  .select("*")
-  .order("created_at",{ascending:false});
-
- if(error){
-  $("plots").textContent=
-   "โหลดข้อมูลไม่สำเร็จ: "+error.message;
-  return;
- }
-
- plotsData=data||[];
-
- renderSavedPlots(plotsData);
-
- $("plots").replaceChildren();
-
- if(!plotsData.length){
-  const empty=document.createElement("div");
-  empty.id="empty";
-  empty.textContent="ยังไม่มีแปลงที่บันทึกไว้";
-  $("plots").append(empty);
-  return;
- }
-
- plotsData.forEach(p=>{
-
-  const box=document.createElement("div");
-  box.className="plot";
-
-  const title=document.createElement("div");
-  title.className="plot-name";
-  title.textContent="📍 "+p.name;
-
-  const detail=document.createElement("div");
-  detail.className="plot-area";
-  detail.textContent=formatArea(Number(p.area)||0);
-
-  const note=document.createElement("p");
-  note.textContent=p.note||"ไม่มีหมายเหตุ";
-
-  const actions=document.createElement("div");
-  actions.className="actions";
-
-  const view=document.createElement("button");
-  view.className="secondary";
-  view.textContent="ดูบนแผนที่";
-  view.onclick=()=>{
-   const layer=L.polygon(p.points);
-   map.fitBounds(layer.getBounds(),{
-    padding:[35,35]
-   });
-  };
-
-  const edit=document.createElement("button");
-  edit.textContent="แก้ไข";
-  edit.onclick=()=>editPlot(p);
-
-  const del=document.createElement("button");
-  del.className="danger";
-  del.textContent="ลบ";
-  del.onclick=()=>deletePlot(p.id);
-
-  actions.append(view,edit,del);
-  box.append(title,detail,note,actions);
-  $("plots").append(box);
-
- });
+ if(!db||!currentUser)return;
+ $("plotList").textContent="กำลังโหลด...";
+ const {data,error}=await db.from("plots").select("*").order("created_at",{ascending:false});
+ if(error){$("plotList").textContent=error.message;return}
+ plots=data||[];
+ renderMap();renderList();
 }
 
-/* ==================================
-   12. บันทึกใหม่ / แก้ไขเดิม
-================================== */
+function editPlot(p){
+ leaveDetail();
+ resetEditor();
+ editingId=p.id;
+ selectedPlot=p;
+ mode="edit";
+ points=p.points.map(x=>[Number(x[0]),Number(x[1])]);
+ $("plotName").value=p.name||"";
+ $("plotNote").value=p.note||"";
+ points.forEach(x=>addMarker(L.latLng(x[0],x[1])));
+ drawEditing();
+ $("editor").style.display="block";
+ $("editorTitle").textContent="แก้ไขแปลง";
+ $("savePlotBtn").textContent="บันทึกการแก้ไข";
+ $("editorMsg").textContent="ลากจุดเพื่อปรับขอบเขตแปลง";
+ if(editLayer)map.fitBounds(editLayer.getBounds(),{padding:[40,40]});
+}
 
 async function savePlot(){
-
- if(!db){
-  $("saveMsg").textContent=
-   "กรุณาตั้งค่า Supabase ก่อน";
-  return;
- }
-
- if(!currentUser){
-  $("accountPanel").style.display="block";
-  $("loginMsg").textContent=
-   "เข้าสู่ระบบเจ้าของก่อนบันทึกแปลง";
-  $("saveMsg").textContent=
-   "ต้องเข้าสู่ระบบก่อนบันทึกข้อมูล";
-  return;
- }
-
+ if(!currentUser){openAccount();return}
  const name=$("plotName").value.trim();
  const note=$("plotNote").value.trim();
-
- if(!name){
-  $("saveMsg").textContent="กรุณาใส่ชื่อแปลง";
-  return;
- }
-
- if(points.length<3){
-  $("saveMsg").textContent=
-   "กรุณากำหนดจุดอย่างน้อย 3 จุด";
-  return;
- }
-
- area=calculateArea(points);
-
- $("saveBtn").disabled=true;
- $("saveMsg").textContent="กำลังบันทึก...";
-
+ if(!name){$("editorMsg").textContent="กรุณาใส่ชื่อแปลง";return}
+ if(points.length<3){$("editorMsg").textContent="ต้องกำหนดอย่างน้อย 3 จุด";return}
+ const payload={name,note,points,area:calcArea(points)};
+ $("savePlotBtn").disabled=true;
  try{
-
-  let result;
-
-  const payload={
-   name:name,
-   note:note,
-   points:points,
-   area:area
-  };
-
-  if(activePlotId){
-
-   result=await db
-    .from("plots")
-    .update(payload)
-    .eq("id",activePlotId)
-    .select();
-
-  }else{
-
-   result=await db
-    .from("plots")
-    .insert(payload)
-    .select();
-
-  }
-
+  const result=editingId?
+   await db.from("plots").update(payload).eq("id",editingId):
+   await db.from("plots").insert(payload);
   if(result.error)throw result.error;
-
-  $("saveMsg").textContent=
-   activePlotId
-   ?"แก้ไขแปลงสำเร็จแล้ว"
-   :"บันทึกแปลงสำเร็จแล้ว";
-
-  clearEditing();
-
+  resetEditor();
   await loadPlots();
-
  }catch(e){
-
-  $("saveMsg").textContent=
-   "บันทึกไม่สำเร็จ: "+e.message;
-
- }finally{
-
-  $("saveBtn").disabled=false;
-
- }
+  $("editorMsg").textContent="บันทึกไม่สำเร็จ: "+e.message;
+ }finally{$("savePlotBtn").disabled=false}
 }
 
-/* ==================================
-   13. ลบแปลง
-================================== */
-
 async function deletePlot(id){
-
- if(!confirm("ต้องการลบแปลงนี้ใช่ไหม?"))return;
-
- const {error}=await db
-  .from("plots")
-  .delete()
-  .eq("id",id);
-
- if(error){
-  alert("ลบไม่สำเร็จ: "+error.message);
-  return;
- }
-
- if(activePlotId===id)clearEditing();
-
+ if(!confirm("ยืนยันลบแปลงนี้?"))return;
+ const {error}=await db.from("plots").delete().eq("id",id);
+ if(error){alert(error.message);return}
+ if(selectedPlot?.id===id)leaveDetail();
  await loadPlots();
 }
 
-/* ==================================
-   14. ค้นหาสถานที่
-================================== */
+/* หน้าดูข้อมูลแปลง */
 
-async function searchPlace(){
+function openDetail(p){
+ if(!currentUser){openAccount();return}
+ resetEditor();
+ selectedPlot=p;
+ mode="detail";
+ savedLayer.clearLayers();
+ if(detailLayer)map.removeLayer(detailLayer);
+ detailLayer=L.polygon(p.points,{
+  color:"#ff3333",weight:4,fillColor:"#ff3333",fillOpacity:.25
+ }).addTo(map);
+ detailLayer.bindTooltip(p.name||"แปลงที่ดิน");
+ map.fitBounds(detailLayer.getBounds(),{padding:[45,45],maxZoom:18});
+ $("sidebar").style.display="none";
+ $("searchBox").style.display="none";
+ $("tools").style.display="none";
+ $("bottom").style.display="none";
+ $("detail").style.display="block";
+ $("detailName").textContent="📍 "+p.name;
+ $("detailArea").textContent=thaiArea(Number(p.area)||0)+" · "+Number(p.area||0).toFixed(1)+" ตร.ม.";
+ loadLogs(p.id);
+ setTimeout(()=>map.invalidateSize(),200);
+}
 
- const q=$("search").value.trim();
+function leaveDetail(){
+ $("detail").style.display="none";
+ $("sidebar").style.display="flex";
+ $("searchBox").style.display="flex";
+ $("tools").style.display="flex";
+ $("bottom").style.display="block";
+ if(detailLayer){map.removeLayer(detailLayer);detailLayer=null}
+ mode="view";
+ renderMap();
+ setTimeout(()=>map.invalidateSize(),200);
+}
 
- if(!q)return;
+function today(){
+ const d=new Date();
+ return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+}
 
- $("searchBtn").disabled=true;
+async function loadLogs(plotId){
+ $("logList").textContent="กำลังโหลด...";
+ const {data,error}=await db.from("plot_logs").select("*")
+  .eq("plot_id",plotId)
+  .order("log_date",{ascending:false})
+  .order("created_at",{ascending:false});
+ if(error){$("logList").textContent="โหลดไม่ได้: "+error.message;return}
+ $("logList").replaceChildren();
+ if(!data.length){
+  const e=document.createElement("div");e.className="log";e.textContent="ยังไม่มีประวัติการบันทึก";
+  $("logList").append(e);return;
+ }
+ data.forEach(log=>{
+  const box=document.createElement("div");box.className="log";
+  const date=document.createElement("strong");date.textContent="📅 "+log.log_date;
+  const speed=document.createElement("p");speed.textContent="ความเร็ว: "+Number(log.speed_mps).toFixed(1)+" เมตร/วินาที";
+  const spacing=document.createElement("p");spacing.textContent="ระยะห่างเส้น: "+Number(log.line_spacing_m).toFixed(1)+" เมตร";
+  const note=document.createElement("p");note.textContent=log.note||"ไม่มีหมายเหตุ";
+  const actions=document.createElement("div");actions.className="actions";
+  const edit=document.createElement("button");edit.className="gray";edit.textContent="แก้ไข";
+  edit.onclick=()=>editLog(log);
+  const del=document.createElement("button");del.className="red";del.textContent="ลบ";
+  del.onclick=()=>deleteLog(log.id,plotId);
+  actions.append(edit,del);box.append(date,speed,spacing,note,actions);
+  $("logList").append(box);
+ });
+}
 
+function openLogForm(){
+ editingLogId=null;
+ $("logFormTitle").textContent="＋ บันทึกข้อมูล";
+ $("logDate").value=today();
+ $("logSpeed").value="";
+ $("logSpacing").value="";
+ $("logNote").value="";
+ $("logMsg").textContent="";
+ $("logModal").style.display="flex";
+}
+
+function editLog(log){
+ editingLogId=log.id;
+ $("logFormTitle").textContent="แก้ไขบันทึก";
+ $("logDate").value=log.log_date;
+ $("logSpeed").value=log.speed_mps;
+ $("logSpacing").value=log.line_spacing_m;
+ $("logNote").value=log.note||"";
+ $("logMsg").textContent="";
+ $("logModal").style.display="flex";
+}
+
+async function saveLog(){
+ if(!currentUser||!selectedPlot)return;
+ const date=$("logDate").value;
+ const speed=$("logSpeed").value;
+ const spacing=$("logSpacing").value;
+ const note=$("logNote").value.trim();
+ if(!date||speed===""||spacing===""){
+  $("logMsg").textContent="กรุณากรอกข้อมูลให้ครบ";return;
+ }
+ if(Number(speed)<0||Number(spacing)<=0){
+  $("logMsg").textContent="ความเร็วห้ามติดลบ และระยะห่างต้องมากกว่า 0";return;
+ }
+ $("saveLogBtn").disabled=true;
  try{
+  const payload={log_date:date,speed_mps:Number(speed),line_spacing_m:Number(spacing),note};
+  const result=editingLogId?
+   await db.from("plot_logs").update(payload).eq("id",editingLogId):
+   await db.from("plot_logs").insert({...payload,plot_id:selectedPlot.id});
+  if(result.error)throw result.error;
+  $("logModal").style.display="none";
+  await loadLogs(selectedPlot.id);
+ }catch(e){$("logMsg").textContent="บันทึกไม่สำเร็จ: "+e.message}
+ finally{$("saveLogBtn").disabled=false}
+}
 
-  const response=await fetch(
-   "https://nominatim.openstreetmap.org/search?format=json&q="+
-   encodeURIComponent(q)
-  );
+async function deleteLog(id,plotId){
+ if(!confirm("ลบบันทึกนี้ใช่ไหม?"))return;
+ const {error}=await db.from("plot_logs").delete().eq("id",id);
+ if(error){alert(error.message);return}
+ await loadLogs(plotId);
+}
 
-  const data=await response.json();
+/* บัญชีเจ้าของ */
 
-  if(!data.length){
-   alert("ไม่พบสถานที่");
-   return;
-  }
+function openAccount(){
+ $("accountStatus").textContent=currentUser?"เข้าสู่ระบบแล้ว: "+currentUser.email:"ยังไม่ได้เข้าสู่ระบบ";
+ $("accountModal").style.display="flex";
+}
 
-  map.setView([
-   Number(data[0].lat),
-   Number(data[0].lon)
-  ],17);
+async function login(){
+ if(!db){$("loginMsg").textContent="กรุณาตั้งค่า Supabase URL และ Key";return}
+ const email=$("email").value.trim(),password=$("password").value;
+ if(!email||!password){$("loginMsg").textContent="กรอกอีเมลและรหัสผ่าน";return}
+ $("loginMsg").textContent="กำลังเข้าสู่ระบบ...";
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){$("loginMsg").textContent=error.message;return}
+ currentUser=data.user;
+ $("accountModal").style.display="none";
+ $("password").value="";
+ await loadPlots();
+}
 
- }catch(e){
+async function logout(){
+ if(!db)return;
+ const {error}=await db.auth.signOut();
+ if(error){$("loginMsg").textContent=error.message;return}
+ currentUser=null;plots=[];selectedPlot=null;
+ leaveDetail();resetEditor();savedLayer.clearLayers();
+ $("cloudStatus").textContent="ยังไม่ได้เข้าสู่ระบบ";
+ $("plotList").textContent="เข้าสู่ระบบเพื่อดูแปลง";
+ $("accountModal").style.display="none";
+}
 
-  alert("ค้นหาไม่สำเร็จ กรุณาลองใหม่");
-
- }finally{
-
-  $("searchBtn").disabled=false;
-
+async function checkSession(){
+ if(!db){
+  $("cloudStatus").textContent="ตั้งค่า Supabase ไม่ครบ";
+  $("plotList").textContent="กรุณาใส่ Project URL และ Publishable Key";
+  return;
+ }
+ const {data,error}=await db.auth.getSession();
+ if(error){$("cloudStatus").textContent="ตรวจสอบบัญชีไม่สำเร็จ";return}
+ currentUser=data.session?.user||null;
+ if(currentUser){
+  $("cloudStatus").textContent="เชื่อมต่อ Cloud แล้ว";
+  await loadPlots();
+ }else{
+  $("cloudStatus").textContent="รอเข้าสู่ระบบเจ้าของ";
+  $("plotList").textContent="กด ⚙ เพื่อเข้าสู่ระบบ";
  }
 }
 
-/* ==================================
-   15. ปุ่ม
-================================== */
+/* ค้นหาสถานที่ */
 
-$("accountBtn").onclick=()=>{
- $("accountPanel").style.display=
-  $("accountPanel").style.display==="block"
-  ?"none":"block";
+async function searchPlace(){
+ const q=$("search").value.trim();
+ if(!q)return;
+ try{
+  const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&q="+encodeURIComponent(q));
+  const data=await r.json();
+  if(!data.length){alert("ไม่พบสถานที่");return}
+  map.setView([Number(data[0].lat),Number(data[0].lon)],17);
+ }catch(e){alert("ค้นหาไม่สำเร็จ")}
+}
+
+function locateMe(){
+ if(!navigator.geolocation){alert("อุปกรณ์ไม่รองรับ GPS");return}
+ navigator.geolocation.getCurrentPosition(
+  p=>map.setView([p.coords.latitude,p.coords.longitude],18),
+  ()=>alert("กรุณาอนุญาตให้เข้าถึงตำแหน่ง"),
+  {enableHighAccuracy:true,timeout:12000}
+ );
+}
+
+/* ปุ่มต่าง ๆ */
+
+$("addBtn").onclick=startNew;
+$("savePlotBtn").onclick=savePlot;
+$("undoBtn").onclick=()=>{
+ if(!points.length)return;
+ points.pop();const m=markers.pop();
+ if(m)map.removeLayer(m);
+ drawEditing();
 };
-
-$("closeAccount").onclick=()=>{
- $("accountPanel").style.display="none";
+$("clearBtn").onclick=clearPoints;
+$("closeEditorBtn").onclick=resetEditor;
+$("editSelectedBtn").onclick=()=>{
+ if(selectedPlot)editPlot(selectedPlot);
+ else alert("เลือกแปลงก่อน");
 };
-
-$("loginBtn").onclick=signIn;
-$("logoutBtn").onclick=signOut;
-$("saveBtn").onclick=savePlot;
-$("calcBtn").onclick=calculateCurrentArea;
-$("undoBtn").onclick=undoPoint;
-$("clearBtn").onclick=clearEditing;
-$("cancelEditBtn").onclick=cancelEditing;
+$("accountBtn").onclick=openAccount;
+$("loginBtn").onclick=login;
+$("logoutBtn").onclick=logout;
+$("closeAccountBtn").onclick=()=>$("accountModal").style.display="none";
+$("backBtn").onclick=leaveDetail;
+$("addLogBtn").onclick=openLogForm;
+$("saveLogBtn").onclick=saveLog;
+$("closeLogBtn").onclick=()=>$("logModal").style.display="none";
 $("searchBtn").onclick=searchPlace;
-$("refreshBtn").onclick=loadPlots;
-
-/* ==================================
-   16. เริ่มระบบ
-================================== */
+$("search").onkeydown=e=>{if(e.key==="Enter")searchPlace()};
+$("locateBtn").onclick=locateMe;
+$("northBtn").onclick=()=>map.setView(map.getCenter(),map.getZoom());
 
 initMap();
-checkAccount();
+checkSession();
 
 if(db){
-
  db.auth.onAuthStateChange((event,session)=>{
-
   currentUser=session?.user||null;
-
   if(event==="SIGNED_IN"||event==="SIGNED_OUT"){
-   setTimeout(()=>checkAccount(),0);
+   setTimeout(checkSession,0);
   }
-
  });
-
 }
 
 if("serviceWorker" in navigator){
-
  window.addEventListener("load",()=>{
-  navigator.serviceWorker
-   .register("./sw.js")
-   .catch(err=>console.log("Service worker:",err));
+  navigator.serviceWorker.register("./sw.js").catch(()=>{});
  });
-
 }
-
 </script>
 </body>
 </html>
