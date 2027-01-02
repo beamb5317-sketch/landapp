@@ -75,6 +75,49 @@ button{cursor:pointer;border:0}
  #detail{top:auto;bottom:8px;right:8px;width:calc(100vw - 16px);max-height:60vh}
  .bottom{right:8px;bottom:8px}
 }
+
+#appNav{position:fixed;z-index:700;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:5px;width:min(560px,calc(100vw - 20px));padding:7px;background:#17251cf2;border:1px solid #ffffff22;border-radius:16px;box-shadow:0 5px 25px #0005}
+#appNav button{flex:1;min-width:0;padding:9px 4px;border-radius:10px;background:transparent;color:#dce8df;font-size:12px;font-weight:bold}
+#appNav button span{display:block;font-size:19px;margin-bottom:3px}
+#appNav button.active{background:#176b45;color:#fff}
+.appPage{display:none;position:fixed;z-index:450;left:12px;top:70px;bottom:82px;width:min(340px,calc(100vw - 24px));overflow:auto;background:#17251cf2;border-radius:15px;padding:14px;box-shadow:0 5px 25px #0004}
+.appPage h2{font-size:19px;margin:0 0 12px}
+.dashGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dashCard{background:#fff;color:#203328;border-radius:12px;padding:13px}
+.dashCard small{display:block;color:#607066;font-size:12px}
+.dashCard strong{display:block;font-size:23px;margin-top:5px}
+.pageAction{width:100%;padding:12px;border-radius:9px;margin-top:9px;font-weight:bold}
+.jobItem{background:#fff;color:#203328;border-radius:11px;padding:12px;margin:8px 0}
+.jobItem strong{display:block;margin-bottom:6px}
+.jobItem p{font-size:13px;margin:4px 0;color:#46564b}
+.moreItem{background:#fff;color:#203328;border-radius:11px;padding:13px;margin:8px 0}
+.moreItem strong{display:block;margin-bottom:5px}
+.moreItem p{font-size:13px;margin:4px 0;color:#536158}
+#sidebar{bottom:82px}
+#bottom{bottom:82px}
+#detail{bottom:82px}
+@media(max-width:650px){
+ #appNav{bottom:5px;width:calc(100vw - 10px)}
+ #appNav button{font-size:10px;padding:7px 2px}
+ #appNav button span{font-size:18px}
+ #sidebar{bottom:75px;max-height:38vh}
+ #bottom{bottom:75px}
+ #detail{bottom:75px;max-height:55vh}
+ .appPage{left:8px;top:112px;bottom:72px;width:calc(100vw - 16px);max-width:none}
+ .search{top:65px}
+}
+
+
+.waterCalc{background:#fff;border:1px solid #dce8df;border-radius:15px;padding:14px;margin:12px 0;color:#203528}
+.waterCalc h3{margin:0 0 8px;font-size:17px}
+.waterCalc label{display:block;font-size:13px;margin:10px 0 5px;color:#526357}
+.waterCalc input,.waterCalc select{width:100%;padding:11px;border:1px solid #cbd8ce;border-radius:9px;background:#fff;color:#203528;font-size:16px;box-sizing:border-box}
+.waterCalc .calcGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.waterCalc .calcResult{background:#edf8ef;border-radius:11px;padding:12px;margin-top:12px;line-height:1.7}
+.waterCalc .calcResult strong{font-size:21px;color:#137b38}
+.waterCalc .calcHint{font-size:12px;color:#68776c;line-height:1.5;margin-top:8px}
+@media(max-width:480px){.waterCalc .calcGrid{grid-template-columns:1fr}}
+
 </style>
 </head>
 
@@ -109,6 +152,56 @@ button{cursor:pointer;border:0}
  <button class="red" id="editSelectedBtn">แก้ไขแปลง</button>
 </div>
 
+
+<div class="appPage" id="homePage">
+ <h2>🌿 ภาพรวมฟาร์ม</h2>
+ <div class="muted" id="homeGreeting">ภาพรวมข้อมูลใน LandApp</div>
+ <div class="dashGrid" style="margin-top:12px">
+  <div class="dashCard"><small>จำนวนแปลง</small><strong id="dashPlots">0</strong></div>
+  <div class="dashCard"><small>บันทึกงานทั้งหมด</small><strong id="dashJobs">0</strong></div>
+  <div class="dashCard"><small>ปริมาณน้ำรวม</small><strong id="dashWater">0</strong><small>ลิตร</small></div>
+  <div class="dashCard"><small>อุปกรณ์โดรน</small><strong>TGD10</strong><small>Tiger Drone · 10 ลิตร</small></div>
+ </div>
+ <button class="pageAction green" id="homePlotsBtn">ดูแปลงของฉัน</button>
+ <p class="muted">ข้อมูลสรุปคำนวณจากแปลงและประวัติการบันทึกที่มีอยู่ในบัญชีนี้</p>
+</div>
+
+<div class="appPage" id="jobsPage">
+ <h2>🚁 งานโดรน</h2>
+ <div class="muted">ประวัติงานจากบันทึกของแต่ละแปลง · อุปกรณ์ TGD10</div>
+ <button class="pageAction red" id="jobsAddBtn">＋ เพิ่มบันทึกงาน</button>
+
+ <section class="waterCalc">
+  <h3>💧 คำนวณปริมาณน้ำที่ต้องเตรียม</h3>
+  <div class="calcHint">คำนวณจากพื้นที่และอัตราที่ผู้ใช้กรอกเท่านั้น ไม่ใช่คำแนะนำอัตราการใช้สารหรือการตั้งค่าการบิน</div>
+  <label for="calcPlot">เลือกแปลง (ไม่เลือกก็กรอกพื้นที่เองได้)</label>
+  <select id="calcPlot"><option value="">กรอกพื้นที่เอง</option></select>
+  <div class="calcGrid">
+   <div><label for="calcArea">พื้นที่แปลง (ไร่)</label><input id="calcArea" type="number" min="0" step="0.01" placeholder="เช่น 2.5"></div>
+   <div><label for="calcRateUnit">หน่วยอัตราน้ำ</label><select id="calcRateUnit"><option value="rai">ลิตร / ไร่</option><option value="m2">ลิตร / ตารางเมตร</option></select></div>
+  </div>
+  <label for="calcRate">อัตราน้ำที่ต้องการคำนวณ</label>
+  <input id="calcRate" type="number" min="0" step="0.01" placeholder="กรอกอัตราที่กำหนดไว้">
+  <button class="pageAction green" id="calcWaterBtn">คำนวณ</button>
+  <div class="calcResult" id="calcWaterResult" aria-live="polite">กรอกพื้นที่และอัตราน้ำ แล้วกดคำนวณ</div>
+  <div class="calcHint">ใช้ความจุถัง TGD10 ตามข้อมูลรุ่นที่แจ้งไว้ 10 ลิตร/ถัง ผลลัพธ์เป็นการคำนวณปริมาตรเท่านั้น โปรดตรวจสอบข้อกำหนดผลิตภัณฑ์และคำแนะนำจากผู้ใหญ่หรือผู้เชี่ยวชาญก่อนปฏิบัติงานจริง</div>
+ </section>
+
+ <div id="allJobsList" style="margin-top:10px"><div class="empty">กำลังโหลดข้อมูล...</div></div>
+</div>
+
+<div class="appPage" id="morePage">
+ <h2>☰ เพิ่มเติม</h2>
+ <button class="pageAction gray" id="moreAccountBtn">⚙ จัดการบัญชี</button>
+</div>
+
+<nav id="appNav" aria-label="เมนูหลัก">
+ <button data-page="home" class="active"><span>⌂</span>หน้าหลัก</button>
+ <button data-page="plots"><span>🗺️</span>แปลง</button>
+ <button data-page="jobs"><span>🚁</span>งานโดรน</button>
+ <button data-page="more"><span>☰</span>เพิ่มเติม</button>
+</nav>
+
 <div class="editor" id="editor">
  <h3 id="editorTitle">เพิ่มแปลง</h3>
  <input id="plotName" placeholder="ชื่อแปลง">
@@ -133,6 +226,32 @@ button{cursor:pointer;border:0}
  <div class="detailInfo" id="detailArea"></div>
  <div class="detailInfo">แผนที่แสดงเฉพาะแปลงนี้</div>
  <button class="red" id="addLogBtn" style="width:100%;padding:13px;font-size:20px">＋ เพิ่มข้อมูล</button>
+ <button class="green" id="detailCalcToggle" style="width:100%;padding:13px;margin-top:9px;font-size:18px">💧 คำนวณปริมาณน้ำ</button>
+ <section class="waterCalc" id="detailWaterCalc" style="display:none">
+  <h3>คำนวณน้ำสำหรับแปลงนี้</h3>
+  <div class="calcHint">ระบบใช้พื้นที่ของแปลงนี้คำนวณให้อัตโนมัติ กรอกอัตราน้ำที่ต้องการคำนวณ</div>
+  <div class="calcHint" id="detailCalcArea"></div>
+  <h4 style="margin:14px 0 6px">ข้อมูลอ้างอิงจาก TIGERDRONE</h4>
+  <div class="calcHint">เลือกชุดข้อมูลที่เคยจดจากแอป TIGERDRONE เพื่อเติมค่าอัตราน้ำด้านล่าง</div>
+  <label for="tigerReference">เลือกข้อมูลที่บันทึกไว้</label>
+  <select id="tigerReference">
+   <option value="">— เลือกชุดข้อมูล —</option>
+   <option value="3.5|3|5.638">เส้น 3.5 ม. · เร็ว 3 ม./วินาที · 5.638 ลิตร/ไร่</option>
+   <option value="4|3|4.983">เส้น 4 ม. · เร็ว 3 ม./วินาที · 4.983 ลิตร/ไร่</option>
+   <option value="3.5|4|4.278">เส้น 3.5 ม. · เร็ว 4 ม./วินาที · 4.278 ลิตร/ไร่</option>
+   <option value="4|4|3.749">เส้น 4 ม. · เร็ว 4 ม./วินาที · 3.749 ลิตร/ไร่</option>
+   <option value="3.5|3.5|4.882">เส้น 3.5 ม. · เร็ว 3.5 ม./วินาที · 4.882 ลิตร/ไร่</option>
+   <option value="4|3.5|4.278">เส้น 4 ม. · เร็ว 3.5 ม./วินาที · 4.278 ลิตร/ไร่</option>
+  </select>
+  <div class="calcHint" id="tigerReferenceInfo">ยังไม่ได้เลือกข้อมูลอ้างอิง</div>
+  <label for="detailCalcRateUnit">หน่วยอัตราน้ำ</label>
+  <select id="detailCalcRateUnit"><option value="rai">ลิตร / ไร่</option><option value="m2">ลิตร / ตารางเมตร</option></select>
+  <label for="detailCalcRate">อัตราน้ำ</label>
+  <input id="detailCalcRate" type="number" min="0" step="0.01" placeholder="กรอกอัตราน้ำ">
+  <button class="pageAction green" id="detailCalcRun">คำนวณ</button>
+  <div class="calcResult" id="detailCalcResult" aria-live="polite">กรอกอัตราน้ำแล้วกดคำนวณ</div>
+  <div class="calcHint">ผลลัพธ์เป็นการคำนวณปริมาตรน้ำเท่านั้น ไม่ใช่คำแนะนำอัตราการใช้สารหรือการตั้งค่าการบิน</div>
+ </section>
  <h3 style="font-size:16px;margin-top:18px">ประวัติการบันทึก</h3>
  <div id="logList"></div>
 </section>
@@ -144,7 +263,7 @@ button{cursor:pointer;border:0}
   <input id="email" type="email" placeholder="อีเมล">
   <input id="password" type="password" placeholder="รหัสผ่าน">
   <button class="red" id="loginBtn">เข้าสู่ระบบ</button>
-  <button class="gray" id="logoutBtn">ออกจากระบบ</button>
+  <button class="gray" id="logoutBtn" style="display:none">ออกจากระบบ</button>
   <button class="gray" id="closeAccountBtn">ปิด</button>
   <p id="loginMsg"></p>
  </div>
@@ -203,6 +322,138 @@ let map,savedLayer,editLayer,detailLayer;
 let points=[],markers=[];
 let plots=[],selectedPlot=null,currentUser=null;
 let mode="view",editingId=null,editingLogId=null;
+
+
+let activePage="home";
+let allJobRows=[];
+
+function setPage(page){
+ activePage=page;
+ ["homePage","jobsPage","morePage"].forEach(id=>$(id).style.display="none");
+ $("sidebar").style.display="none";
+ $("detail").style.display="none";
+ $("editor").style.display="none";
+ $("searchBox").style.display=page==="plots"?"flex":"none";
+ $("tools").style.display=page==="plots"?"flex":"none";
+ $("bottom").style.display=page==="plots"&&selectedPlot?"block":"none";
+
+ if(page==="home"){
+  $("homePage").style.display="block";
+  updateDashboard();
+ }else if(page==="plots"){
+  $("sidebar").style.display="flex";
+  $("searchBox").style.display="flex";
+  $("tools").style.display="flex";
+  $("bottom").style.display="block";
+  renderList();
+ }else if(page==="jobs"){
+  $("jobsPage").style.display="block";
+  loadAllJobs();
+ }else if(page==="more"){
+  $("morePage").style.display="block";
+ }
+ document.querySelectorAll("#appNav button").forEach(b=>{
+  b.classList.toggle("active",b.dataset.page===page);
+ });
+ setTimeout(()=>map&&map.invalidateSize(),180);
+}
+
+function updateDashboard(){
+  populateCalcPlots();
+ $("dashPlots").textContent=plots.length;
+ $("dashJobs").textContent=allJobRows.length;
+ const total=allJobRows.reduce((sum,row)=>sum+(Number(row.water_liters)||0),0);
+ $("dashWater").textContent=total.toLocaleString("th-TH",{maximumFractionDigits:1});
+}
+
+async function loadAllJobs(){
+ if(!db||!currentUser){
+  $("allJobsList").innerHTML='<div class="empty">เข้าสู่ระบบเพื่อดูบันทึกงาน</div>';
+  updateDashboard();
+  return;
+ }
+ $("allJobsList").textContent="กำลังโหลดข้อมูล...";
+ const {data,error}=await db.from("plot_logs").select("*")
+  .order("log_date",{ascending:false}).order("created_at",{ascending:false});
+ if(error){
+  $("allJobsList").textContent="โหลดข้อมูลไม่ได้: "+error.message;
+  return;
+ }
+ allJobRows=data||[];
+ $("allJobsList").replaceChildren();
+ if(!allJobRows.length){
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.textContent="ยังไม่มีบันทึกงานโดรน";
+  $("allJobsList").append(empty);
+ }else{
+  allJobRows.forEach(log=>{
+   const plot=plots.find(p=>String(p.id)===String(log.plot_id));
+   const item=document.createElement("div");
+   item.className="jobItem";
+   const title=document.createElement("strong");
+   title.textContent="🚁 "+(plot?.name||"แปลงที่ไม่พบชื่อ");
+   const date=document.createElement("p");
+   date.textContent="วันที่: "+(log.log_date||"-");
+   const water=document.createElement("p");
+   water.textContent="ปริมาณน้ำ: "+(Number(log.water_liters)||0).toLocaleString("th-TH")+" ลิตร";
+   const speed=document.createElement("p");
+   speed.textContent="ความเร็ว: "+(Number(log.speed_mps)||0)+" ม./วินาที";
+   const spacing=document.createElement("p");
+   spacing.textContent="ระยะห่างเส้น: "+(Number(log.line_spacing_m)||0)+" เมตร";
+   const note=document.createElement("p");
+   note.textContent=log.note||"ไม่มีหมายเหตุ";
+   const btn=document.createElement("button");
+   btn.className="pageAction green";
+   btn.textContent="เปิดข้อมูลแปลง";
+   btn.onclick=()=>{
+    if(plot){setPage("plots");openDetail(plot);}
+   };
+   item.append(title,date,water,speed,spacing,note,btn);
+   $("allJobsList").append(item);
+  });
+ }
+ updateDashboard();
+}
+
+
+function populateCalcPlots(){
+ const select=$("calcPlot"); if(!select)return;
+ const previous=select.value; select.replaceChildren();
+ const manual=document.createElement("option"); manual.value=""; manual.textContent="กรอกพื้นที่เอง"; select.append(manual);
+ plots.forEach(plot=>{const option=document.createElement("option");option.value=String(plot.id);option.textContent=plot.name||"แปลงไม่มีชื่อ";select.append(option);});
+ if([...select.options].some(o=>o.value===previous))select.value=previous;
+}
+function calculateWaterPlan(){
+ const areaRai=Number($("calcArea").value),rate=Number($("calcRate").value),unit=$("calcRateUnit").value,result=$("calcWaterResult");
+ if(!Number.isFinite(areaRai)||areaRai<=0){result.textContent="กรุณากรอกพื้นที่แปลงเป็นไร่มากกว่า 0";return;}
+ if(!Number.isFinite(rate)||rate<=0){result.textContent="กรุณากรอกอัตราน้ำมากกว่า 0";return;}
+ const areaM2=areaRai*1600,totalLiters=unit==="rai"?areaRai*rate:areaM2*rate;
+ if(!Number.isFinite(totalLiters)||totalLiters<=0){result.textContent="ข้อมูลไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง";return;}
+ const loads=Math.ceil(totalLiters/10),fullLoads=Math.floor(totalLiters/10),remainder=totalLiters-fullLoads*10;
+ const fmt=n=>n.toLocaleString("th-TH",{maximumFractionDigits:2}),parts=[];
+ if(fullLoads>0)parts.push(fullLoads+" ถังเต็ม");
+ if(remainder>0)parts.push("ถังสุดท้าย "+fmt(remainder)+" ลิตร");
+ result.innerHTML="<div>พื้นที่: <b>"+fmt(areaRai)+" ไร่ ("+fmt(areaM2)+" ตร.ม.)</b></div><div>ปริมาณน้ำรวมที่คำนวณได้</div><strong>"+fmt(totalLiters)+" ลิตร</strong><div>จำนวนถังขนาด 10 ลิตร: <b>"+loads+" ถัง</b></div><div>แบ่งเป็น: "+parts.join(" + ")+"</div>";
+}
+
+function calculateDetailWater(){
+ const areaM2=Number(selectedPlot?.area)||0;
+ const rate=Number($("detailCalcRate").value);
+ const unit=$("detailCalcRateUnit").value;
+ const result=$("detailCalcResult");
+ if(areaM2<=0){result.textContent="ไม่พบพื้นที่แปลง กรุณาตรวจสอบข้อมูลแปลง";return;}
+ if(!Number.isFinite(rate)||rate<=0){result.textContent="กรุณากรอกอัตราน้ำมากกว่า 0";return;}
+ const areaRai=areaM2/1600;
+ const total=unit==="rai"?areaRai*rate:areaM2*rate;
+ if(!Number.isFinite(total)||total<=0){result.textContent="ข้อมูลไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง";return;}
+ const loads=Math.ceil(total/10),full=Math.floor(total/10),last=total-full*10;
+ const fmt=n=>n.toLocaleString("th-TH",{maximumFractionDigits:2});
+ const parts=[];
+ if(full>0)parts.push(full+" ถังเต็ม");
+ if(last>0)parts.push("ถังสุดท้าย "+fmt(last)+" ลิตร");
+ result.innerHTML="<div>พื้นที่แปลง: <b>"+fmt(areaRai)+" ไร่ ("+fmt(areaM2)+" ตร.ม.)</b></div><div>ปริมาณน้ำรวม</div><strong>"+fmt(total)+" ลิตร</strong><div>จำนวนถังขนาด 10 ลิตร: <b>"+loads+" ถัง</b></div><div>แบ่งเป็น: "+parts.join(" + ")+"</div>";
+}
 
 function initMap(){
  map=L.map("map",{
@@ -302,6 +553,8 @@ function resetEditor(){
  editingId=null;
  mode="view";
  $("editor").style.display="none";
+ // คืนแถบนำทางเมื่อออกจากโหมดเพิ่ม/แก้ไขแปลง
+ $("appNav").style.display="flex";
  $("plotName").value="";
  $("plotNote").value="";
  $("editorTitle").textContent="เพิ่มแปลง";
@@ -314,6 +567,7 @@ function startNew(){
  leaveDetail();
  resetEditor();
  mode="draw";
+ $("appNav").style.display="none";
  $("editor").style.display="block";
  $("editorMsg").textContent="แตะแผนที่เพื่อกำหนดขอบเขต";
 }
@@ -467,11 +721,14 @@ async function loadPlots(){
 
  renderMap();
  renderList();
+ updateDashboard();
 }
 
 function editPlot(p){
  leaveDetail();
  resetEditor();
+ // ซ่อนแถบนำทางด้านล่างระหว่างแก้ไข เพื่อไม่ให้บังแผงแก้ไขและแผนที่
+ $("appNav").style.display="none";
 
  editingId=p.id;
  selectedPlot=p;
@@ -574,6 +831,11 @@ function openDetail(p){
  $("detailName").textContent="📍 "+p.name;
  $("detailArea").textContent=
   thaiArea(Number(p.area)||0)+" · "+Number(p.area||0).toFixed(1)+" ตร.ม.";
+ $("detailWaterCalc").style.display="none";
+ $("detailCalcToggle").textContent="💧 คำนวณปริมาณน้ำ";
+ $("detailCalcRate").value="";
+ $("detailCalcResult").textContent="กรอกอัตราน้ำแล้วกดคำนวณ";
+ $("detailCalcArea").textContent="พื้นที่แปลงนี้: "+(Number(p.area||0)/1600).toLocaleString("th-TH",{maximumFractionDigits:3})+" ไร่ / "+Number(p.area||0).toLocaleString("th-TH",{maximumFractionDigits:1})+" ตร.ม.";
 
  loadLogs(p.id);
  setTimeout(()=>map.invalidateSize(),200);
@@ -754,9 +1016,18 @@ async function deleteLog(id,plotId){
 }
 
 function openAccount(){
- $("accountStatus").textContent=currentUser?
+ const loggedIn=!!currentUser;
+ $("accountStatus").textContent=loggedIn?
   "เข้าสู่ระบบแล้ว: "+currentUser.email:
   "ยังไม่ได้เข้าสู่ระบบ";
+
+ // เมื่อเข้าสู่ระบบแล้ว ซ่อนช่องกรอกและปุ่มเข้าสู่ระบบ
+ $("email").style.display=loggedIn?"none":"";
+ $("password").style.display=loggedIn?"none":"";
+ $("loginBtn").style.display=loggedIn?"none":"";
+ $("logoutBtn").style.display=loggedIn?"":"none";
+ $("loginMsg").style.display=loggedIn?"none":"";
+ $("closeAccountBtn").style.display="";
  $("accountModal").style.display="flex";
 }
 
@@ -783,9 +1054,11 @@ async function login(){
  }
 
  currentUser=data.user;
- $("accountModal").style.display="none";
  $("password").value="";
+ $("accountModal").style.display="none";
  await loadPlots();
+ await loadAllJobs();
+ updateDashboard();
 }
 
 async function logout(){
@@ -808,6 +1081,11 @@ async function logout(){
  $("cloudStatus").textContent="ยังไม่ได้เข้าสู่ระบบ";
  $("plotList").textContent="เข้าสู่ระบบเพื่อดูแปลง";
  $("accountModal").style.display="none";
+ $("email").style.display="";
+ $("password").style.display="";
+ $("loginBtn").style.display="";
+ $("logoutBtn").style.display="none";
+ $("loginMsg").style.display="";
 }
 
 async function checkSession(){
@@ -828,6 +1106,7 @@ async function checkSession(){
  if(currentUser){
   $("cloudStatus").textContent="เชื่อมต่อ Cloud แล้ว";
   await loadPlots();
+  await loadAllJobs();
  }else{
   $("cloudStatus").textContent="รอเข้าสู่ระบบเจ้าของ";
   $("plotList").textContent="กด ⚙ เพื่อเข้าสู่ระบบ";
@@ -870,6 +1149,41 @@ function locateMe(){
   {enableHighAccuracy:true,timeout:12000}
  );
 }
+
+
+document.querySelectorAll("#appNav button").forEach(button=>{
+ button.onclick=()=>setPage(button.dataset.page);
+});
+$("homePlotsBtn").onclick=()=>setPage("plots");
+$("jobsAddBtn").onclick=()=>{
+ if(!currentUser){openAccount();return;}
+ setPage("plots");
+ alert("เลือกแปลงที่ต้องการบันทึก แล้วกด ดูข้อมูล > เพิ่มข้อมูล");
+};
+$("moreAccountBtn").onclick=openAccount;
+$("calcPlot").onchange=()=>{
+ const plot=plots.find(p=>String(p.id)===$("calcPlot").value);
+ if(plot&&Number(plot.area)>0)$("calcArea").value=(Number(plot.area)/1600).toFixed(3);
+};
+$("calcWaterBtn").onclick=calculateWaterPlan;
+
+
+$("detailCalcToggle").onclick=()=>{
+ const panel=$("detailWaterCalc");
+ const opening=panel.style.display==="none";
+ panel.style.display=opening?"block":"none";
+ $("detailCalcToggle").textContent=opening?"💧 ซ่อนเครื่องคำนวณ":"💧 คำนวณปริมาณน้ำ";
+};
+$("detailCalcRun").onclick=calculateDetailWater;
+$("tigerReference").onchange=()=>{
+ const value=$("tigerReference").value;
+ const info=$("tigerReferenceInfo");
+ if(!value){info.textContent="ยังไม่ได้เลือกข้อมูลอ้างอิง";return;}
+ const [spacing,speed,rate]=value.split("|").map(Number);
+ $("detailCalcRateUnit").value="rai";
+ $("detailCalcRate").value=rate.toFixed(3);
+ info.textContent="ข้อมูลที่เลือก: เส้น "+spacing+" ม. · ความเร็ว "+speed+" ม./วินาที · อัตราน้ำจาก TIGERDRONE "+rate.toFixed(3)+" ลิตร/ไร่ (ค่าที่บันทึกไว้)";
+};
 
 $("addBtn").onclick=startNew;
 $("savePlotBtn").onclick=savePlot;
@@ -915,6 +1229,7 @@ $("locateBtn").onclick=locateMe;
 $("northBtn").onclick=()=>map.setView(map.getCenter(),map.getZoom());
 
 initMap();
+setPage("home");
 checkSession();
 
 if(db){
@@ -934,4 +1249,3 @@ if("serviceWorker" in navigator){
 </script>
 </body>
 </html>
-
