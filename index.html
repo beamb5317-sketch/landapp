@@ -137,6 +137,17 @@ button{cursor:pointer;border:0}
  .dashCard strong{font-size:18px}
 }
 
+
+/* Home overview: lower map area on phones, with collapse control */
+#homeCollapseBtn{display:none}
+@media(max-width:650px){
+ #homePage{top:auto;left:10px;right:10px;bottom:78px;width:auto;max-height:38vh;overflow-y:auto;transform:none;padding:10px 11px;border-radius:14px}
+ #homeCollapseBtn{display:block;width:100%;padding:10px 12px;border-radius:10px;background:#176b45;color:#fff;font-size:13px;font-weight:700;text-align:left}
+ #homePage #homeOverviewBody{display:block;padding-top:7px}
+ #homePage.home-collapsed{height:auto;max-height:48px;overflow:hidden;padding:7px}
+ #homePage.home-collapsed #homeOverviewBody{display:none}
+}
+
 </style>
 </head>
 
@@ -173,16 +184,19 @@ button{cursor:pointer;border:0}
 
 
 <div class="appPage" id="homePage">
- <h2>🌿 ภาพรวมฟาร์ม</h2>
- <div class="muted" id="homeGreeting">ภาพรวมข้อมูลใน LandApp</div>
- <div class="dashGrid" style="margin-top:12px">
-  <div class="dashCard"><small>จำนวนแปลง</small><strong id="dashPlots">0</strong></div>
-  <div class="dashCard"><small>บันทึกงานทั้งหมด</small><strong id="dashJobs">0</strong></div>
-  <div class="dashCard"><small>ปริมาณน้ำรวม</small><strong id="dashWater">0</strong><small>ลิตร</small></div>
-  <div class="dashCard"><small>อุปกรณ์โดรน</small><strong>TGD10</strong><small>Tiger Drone · 10 ลิตร</small></div>
+ <button type="button" id="homeCollapseBtn" aria-expanded="true" onclick="toggleHomeOverview()">⌄ ภาพรวมฟาร์ม · แตะเพื่อพับเก็บ</button>
+ <div id="homeOverviewBody">
+  <h2>🌿 ภาพรวมฟาร์ม</h2>
+  <div class="muted" id="homeGreeting">ภาพรวมข้อมูลใน LandApp</div>
+  <div class="dashGrid" style="margin-top:12px">
+   <div class="dashCard"><small>จำนวนแปลง</small><strong id="dashPlots">0</strong></div>
+   <div class="dashCard"><small>บันทึกงานทั้งหมด</small><strong id="dashJobs">0</strong></div>
+   <div class="dashCard"><small>ปริมาณน้ำรวม</small><strong id="dashWater">0</strong><small>ลิตร</small></div>
+   <div class="dashCard"><small>อุปกรณ์โดรน</small><strong>TGD10</strong><small>Tiger Drone · 10 ลิตร</small></div>
+  </div>
+  <button class="pageAction green" id="homePlotsBtn">ดูแปลงของฉัน</button>
+  <p class="muted">ข้อมูลสรุปคำนวณจากแปลงและประวัติการบันทึกที่มีอยู่ในบัญชีนี้</p>
  </div>
- <button class="pageAction green" id="homePlotsBtn">ดูแปลงของฉัน</button>
- <p class="muted">ข้อมูลสรุปคำนวณจากแปลงและประวัติการบันทึกที่มีอยู่ในบัญชีนี้</p>
 </div>
 
 <div class="appPage" id="jobsPage">
@@ -345,6 +359,15 @@ let mode="view",editingId=null,editingLogId=null;
 
 let activePage="home";
 let allJobRows=[];
+
+
+function toggleHomeOverview(){
+ const panel=$("homePage");
+ const button=$("homeCollapseBtn");
+ const collapsed=panel.classList.toggle("home-collapsed");
+ button.setAttribute("aria-expanded",String(!collapsed));
+ button.textContent=collapsed?"⌃ แสดงภาพรวมฟาร์ม":"⌄ ภาพรวมฟาร์ม · แตะเพื่อพับเก็บ";
+}
 
 function setPage(page){
  activePage=page;
